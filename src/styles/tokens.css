@@ -1,0 +1,109 @@
+/*
+ * TaxiPay design tokens.
+ * One source of truth for colour, type, spacing, radius, elevation and motion.
+ * Documented visually at #/design.
+ */
+
+:root {
+  /* ── Colour: brand ─────────────────────────────────────────── */
+  --ink: #0a1a33;            /* text, primary buttons */
+  --ink-2: #1c2f4f;          /* primary hover */
+  --night: #071a3d;          /* dark sections */
+  --night-2: #0c2552;        /* raised surface on night */
+  --blue: #2c6cc0;           /* accent: links, focus, selection (4.6:1 on ivory) */
+  --blue-strong: #1f56a3;    /* accent text on white panels */
+  --blue-soft: #9ec3ff;      /* accent on night */
+  --blue-wash: #e8f0fc;      /* selected backgrounds */
+  --livery: #4c8dff;         /* the minibus-blue in the mark and sticker */
+
+  /* ── Colour: neutrals ─────────────────────────────────────── */
+  --ivory: #f4f1eb;          /* page */
+  --paper: #ffffff;          /* cards, sheets */
+  --panel: #e9edf3;          /* product panel, inputs on ivory */
+  --panel-2: #f3f5f8;        /* inset rows on white */
+  --rule: #dcd6cb;           /* hairlines on ivory */
+  --rule-cool: #e3e7ee;      /* hairlines on white */
+  --muted: #5a6372;          /* secondary text (5.4:1 on ivory) */
+  --faint: #6b7484;          /* tertiary text on white (4.7:1) */
+  --on-dark: #ffffff;
+  --on-dark-muted: rgba(255, 255, 255, 0.74);
+
+  /* ── Colour: payment states ───────────────────────────────── */
+  --success: #17724a;  --success-wash: #e4f3ea;
+  --pending: #8a5a00;  --pending-wash: #fbf0d9;
+  --failed: #b3261e;   --failed-wash: #fbe7e5;
+  --cancelled: #5a6372; --cancelled-wash: #eceef2;
+  --simulated: #4a3aa8; --simulated-wash: #efedfb;
+
+  /* ── Type ─────────────────────────────────────────────────── */
+  --font-display: 'Instrument Serif', 'Noto Serif Ethiopic', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter Variable', 'Noto Sans Ethiopic', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --display-tracking: -0.02em;
+  --display-leading: 0.94;
+
+  --t-hero: clamp(3.4rem, 1.6rem + 7.2vw, 8.5rem);      /* 54 → 136 */
+  --t-d1: clamp(2.6rem, 1.6rem + 4vw, 5rem);            /* 42 → 80 */
+  --t-d2: clamp(2.1rem, 1.5rem + 2.6vw, 3.6rem);        /* 34 → 58 */
+  --t-d3: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);       /* 28 → 40 */
+  --t-title: 1.375rem;   /* 22 */
+  --t-lead: 1.125rem;    /* 18 */
+  --t-body: 1rem;        /* 16 */
+  --t-small: 0.875rem;   /* 14 */
+  --t-caption: 0.75rem;  /* 12 */
+
+  /* ── Space (4-pt base) ────────────────────────────────────── */
+  --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px; --s-5: 24px;
+  --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px; --s-10: 128px; --s-11: 160px;
+  --section: clamp(96px, 6vw + 64px, 168px);
+  --gutter: clamp(20px, 4vw, 40px);
+  --content: 1200px;
+  --content-narrow: 760px;
+
+  /* ── Radius ───────────────────────────────────────────────── */
+  --r-xs: 6px; --r-s: 10px; --r-m: 16px; --r-l: 24px; --r-xl: 32px; --r-pill: 999px;
+
+  /* ── Elevation: used sparingly, only for things that float ── */
+  --shadow-1: 0 1px 2px rgba(10, 26, 51, 0.06), 0 2px 8px rgba(10, 26, 51, 0.04);
+  --shadow-2: 0 12px 32px -12px rgba(10, 26, 51, 0.28);
+  --shadow-phone: 0 60px 80px -48px rgba(10, 26, 51, 0.55);
+
+  /* ── Motion ───────────────────────────────────────────────── */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --d-1: 120ms; --d-2: 220ms; --d-3: 420ms; --d-4: 700ms;
+
+  /* ── Controls ─────────────────────────────────────────────── */
+  --control-h: 52px;   /* primary touch target */
+  --control-h-s: 44px; /* minimum touch target */
+  --focus-ring: 0 0 0 3px var(--ivory), 0 0 0 5px var(--blue);
+}
+
+/* Breakpoints (CSS can't read custom properties in media queries):
+ *   sm 480px · md 768px · lg 1024px · xl 1280px
+ * Mobile-first: base styles are the phone design; queries add room. */
+
+/* ── Ethiopic typography ─────────────────────────────────────────
+ * Instrument Serif has no Ethiopic glyphs. In Amharic the display face
+ * becomes Noto Serif Ethiopic, which needs no negative tracking, a looser
+ * leading and a slightly smaller size (its glyphs sit larger on the body).
+ * Ethiopic has no true italic: emphasis switches to colour instead of a
+ * synthesised slant. */
+:root:lang(am) {
+  --font-display: 'Noto Serif Ethiopic', 'Instrument Serif', Georgia, serif;
+  --font-sans: 'Noto Sans Ethiopic', 'Inter Variable', system-ui, sans-serif;
+  --display-tracking: 0;
+  --display-leading: 1.18;
+  --t-hero: clamp(2.4rem, 1.3rem + 4.6vw, 5.6rem);
+  --t-d1: clamp(2rem, 1.3rem + 2.8vw, 3.6rem);
+  --t-d2: clamp(1.7rem, 1.3rem + 1.8vw, 2.7rem);
+  --t-d3: clamp(1.45rem, 1.2rem + 1vw, 2rem);
+}
+
+/* Afaan Oromo runs ~25% longer than English and uses long compounds;
+ * the display sizes step down a touch so headlines keep their shape. */
+:root:lang(om) {
+  --t-hero: clamp(3rem, 1.5rem + 6vw, 7.4rem);
+  --t-d1: clamp(2.3rem, 1.5rem + 3.4vw, 4.4rem);
+}
