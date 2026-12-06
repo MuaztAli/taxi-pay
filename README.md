@@ -1,5 +1,7 @@
 # TaxiPay Jimma
 
+**Live:** [taxipay.sahelyon.com](https://taxipay.sahelyon.com)
+
 Prototype for the Jimma University Open Payments hackathon (Group 6): taxi and bajaj fares paid wallet to wallet over Open Payments and Interledger.
 
 **Everything is simulated.** No real money moves, no wallet provider is connected, and TaxiPay never holds funds or wallet credentials. Names, plates, wallet addresses, balances and fees are examples. Cash stays available.
@@ -42,3 +44,13 @@ The e2e scripts use `playwright-core` with the system Chrome (`CHROME_PATH` over
 ## Photography
 
 "Night in Jimma, Ethiopia" and "Street Lights, Jimma" by Rod Waddington, via Wikimedia Commons, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/). Colour graded and cropped. Credited in the hero and footer.
+
+## Deploy
+
+Live at https://taxipay.sahelyon.com, served by the Cloudflare Worker `taxipay-jimma` (static assets only, custom domain set in `wrangler.json`). To publish:
+
+```sh
+npx wrangler deploy
+```
+
+That runs `npm run build` and uploads `dist/`. Security headers (CSP, HSTS, camera permission for scanning) live in `public/_headers`. To undo a bad deploy: `npx wrangler rollback`.
