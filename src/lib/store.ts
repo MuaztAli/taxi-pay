@@ -65,6 +65,7 @@ export async function syncFromBackend() {
     const nonExampleDrivers = data.drivers.filter((d) => !d.example)
     setState((s) => ({
       ...s,
+      driverId: s.driverId ?? (nonExampleDrivers.length > 0 ? nonExampleDrivers[0].id : null),
       registered: nonExampleDrivers.length > 0 ? nonExampleDrivers : s.registered,
       transactions: data.transactions.length > 0 ? data.transactions : s.transactions,
     }))

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useT } from '../../i18n'
-import { EXAMPLE_DRIVERS } from '../../lib/domain'
+import { allDrivers, useAppState } from '../../lib/store'
 import { navigate } from '../../lib/router'
 import { parseScanned } from '../../lib/qr'
 import { findDriver, getState } from '../../lib/store'
@@ -39,6 +39,7 @@ export function ScanPage() {
     setCamera((c) => (c === 'on' ? 'off' : c))
   }
 
+  const state = useAppState()
   const start = async () => {
     setError(null)
     try {
@@ -126,12 +127,12 @@ export function ScanPage() {
         <div className="scan__examples">
           <p className="scan__label">{t.scan.examples}</p>
           <ul>
-            {EXAMPLE_DRIVERS.map((d) => (
+            {allDrivers(state).map((d) => (
               <li key={d.id}>
                 <button type="button" className="example-taxi" onClick={() => go(d.code)}>
                   <Icon name={d.vehicle} size={20} />
                   <span className="example-taxi__text">
-                    <span>{d.code} <ExampleTag /></span>
+                    <span>{d.code} {d.example && <ExampleTag />}</span>
                     <span className="example-taxi__name">{d.name}</span>
                   </span>
                   <Plate plate={d.plate} size="s" />
