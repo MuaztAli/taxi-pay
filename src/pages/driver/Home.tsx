@@ -3,7 +3,7 @@ import { fmt, locale, useLang, useT } from '../../i18n'
 import { EXAMPLE_DRIVERS, shortName, type PaymentStatus, type Transaction } from '../../lib/domain'
 import { earningsToday, exampleHistory } from '../../lib/examples'
 import { formatEtb, formatValue } from '../../lib/money'
-import { currentDriver, signInAsExample, signOut, transactionsFor, useAppState } from '../../lib/store'
+import { currentDriver, signInAsExample, signOut, transactionsFor, useAppState , syncFromBackend } from '../../lib/store'
 import { AppBar, AppScreen, toast } from '../../components/chrome'
 import { Icon } from '../../components/Icon'
 import { Mark } from '../../components/Brand'
@@ -55,6 +55,10 @@ function Dashboard() {
   const driver = currentDriver(state)!
   const txs = useMemo(() => transactionsFor(state, driver.id), [state, driver.id])
   const today = earningsToday(txs)
+  useEffect(() => {
+    const id = setInterval(() => { void syncFromBackend() }, 2500)
+    return () => clearInterval(id)
+  }, [])
   const [filter, setFilter] = useState<Filter>('all')
   const [fresh, setFresh] = useState<string | null>(null)
   const seen = useRef<Set<string> | null>(null)

@@ -83,7 +83,32 @@ export function ReviewPage({ driverId }: { driverId: string }) {
 
           {q && (
             <section className="group" aria-live="polite">
-              <Breakdown receiveMinor={q.receiveAmount.value} feeMinor={q.debitAmount.value - q.receiveAmount.value} debitMinor={q.debitAmount.value} />
+              <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", margin: "0 0 12px" }}>
+        {[
+          { label: "10 ETB · Bajaj", minor: 1000 },
+          { label: "15 ETB · JIT–Mercato", minor: 1500 },
+          { label: "20 ETB · Kochi–Ajip", minor: 2000 },
+          { label: "25 ETB · Saris–Hospital", minor: 2500 },
+        ].map((p) => (
+          <button
+            key={p.minor}
+            type="button"
+            onClick={() => update({ amountMinor: p.minor } as never)}
+            style={{
+              padding: "6px 12px",
+              borderRadius: "999px",
+              border: "1px solid rgba(15, 23, 42, 0.16)",
+              background: "rgba(255, 255, 255, 0.9)",
+              fontSize: "12px",
+              fontWeight: 600,
+              cursor: "pointer"
+            }}
+          >
+            {p.label}
+          </button>
+        ))}
+      </div>
+      <Breakdown receiveMinor={q.receiveAmount.value} feeMinor={q.debitAmount.value - q.receiveAmount.value} debitMinor={q.debitAmount.value} />
               <p className={`quote-timer${expired ? ' is-expired' : ''}`}>
                 <Icon name="clock" size={15} />
                 {expired ? t.review.expired : <>{fmt(t.review.quoteFrom, { wallet: wallet.label })} · {fmt(t.review.expiresIn, { time: label })}</>}
