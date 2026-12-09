@@ -1,14 +1,9 @@
 import { useSyncExternalStore } from 'react'
 import { EXAMPLE_DRIVERS, type Driver, type Transaction } from './domain'
 
-/**
- * Device-local state, persisted to localStorage and synced across tabs, so a
- * payment made in the passenger tab arrives live on the driver's dashboard in
- * another tab. TaxiPay never stores wallet credentials — there are none here.
- */
 export type State = {
-  driverId: string | null      // the driver signed in on this device
-  registered: Driver[]          // drivers registered on this device
+  driverId: string | null
+  registered: Driver[]
   transactions: Transaction[]
 }
 
@@ -47,7 +42,7 @@ export function setState(update: (s: State) => State) {
   try {
     localStorage.setItem(KEY, JSON.stringify(state))
   } catch {
-    /* private mode or quota: keep working in memory */
+    /* keep working in memory */
   }
   emit()
 }
@@ -57,12 +52,30 @@ export function subscribe(l: () => void) {
   return () => listeners.delete(l)
 }
 
-/** The whole state object; its identity only changes on writes, so derive with useMemo. */
 export function useAppState(): State {
   return useSyncExternalStore(subscribe, getState, () => empty)
 }
 
-/* ── Queries ─────────────────────────────────────────────── */
+export async function syncFromBackend() {
+  if (typeof fetch === 'undefined') return
+  try {
+    const res = await fetch('/api/bootstrap')
+    if (!res.ok) return
+    const data = (await res.json()) as { drivers: Driver[]; transactions: Transaction[] }
+    const nonExampleDrivers = data.drivers.filter((d) => !d.example)
+    setState((s) => ({
+      ...s,
+      registered: nonExampleDrivers.length > 0 ? nonExampleDrivers : s.registered,
+      transactions: data.transactions.length > 0 ? data.transactions : s.transactions,
+    }))
+  } catch {
+    /* offline or unit tests */
+  }
+}
+
+if (typeof window !== 'undefined') {
+  void syncFromBackend()
+}
 
 export const allDrivers = (s: State): Driver[] => [...s.registered, ...EXAMPLE_DRIVERS]
 
@@ -78,10 +91,15 @@ export const currentDriver = (s: State) => (s.driverId ? allDrivers(s).find((d) 
 export const transactionsFor = (s: State, driverId: string) =>
   s.transactions.filter((t) => t.driverId === driverId).sort((a, b) => b.createdAt - a.createdAt)
 
-/* ── Commands ────────────────────────────────────────────── */
-
 export function registerDriver(d: Driver) {
   setState((s) => ({ ...s, driverId: d.id, registered: [d, ...s.registered.filter((r) => r.id !== d.id)] }))
+  if (typeof fetch !== 'undefined') {
+    void fetch('/api/drivers', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(d),
+    })
+  }
 }
 
 export function signInAsExample(driverId: string, seed: Transaction[]) {
@@ -98,6 +116,13 @@ export function signOut() {
 
 export function upsertTransaction(tx: Transaction) {
   setState((s) => ({ ...s, transactions: [tx, ...s.transactions.filter((t) => t.id !== tx.id)] }))
+  if (typeof fetch !== 'undefined') {
+    void fetch('/api/transactions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(tx),
+    })
+  }
 }
 
 export function resetDevice() {
