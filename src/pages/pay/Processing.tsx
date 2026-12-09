@@ -62,7 +62,10 @@ export function ProcessingPage({ driverId }: { driverId: string }) {
                 </li>
               )
             })}
-          </ol>
+          <p className="processing_note" style={{ marginTop: "10px", fontSize: "12px" }}>
+          <Icon name="shield" size={15} /> Wallet A → Wallet B · Interledger Open Payments (ETB 0.00 held by TaxiPay)
+        </p>
+      </ol>
         </div>
       </div>
     </AppScreen>

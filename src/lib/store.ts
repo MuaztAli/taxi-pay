@@ -111,6 +111,10 @@ export function signInAsExample(driverId: string, seed: Transaction[]) {
   }))
 }
 
+export function selectDriver(driverId: string) {
+  setState((s) => ({ ...s, driverId }))
+}
+
 export function signOut() {
   setState((s) => ({ ...s, driverId: null }))
 }

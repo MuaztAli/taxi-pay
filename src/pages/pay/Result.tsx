@@ -97,6 +97,9 @@ export function ResultPage({ txId }: { txId: string }) {
             </dl>
             <Breakdown receiveMinor={tx.receiveMinor} feeMinor={tx.feeMinor} debitMinor={tx.debitMinor} />
           </section>
+          <div style={{ marginTop: "12px", padding: "10px 12px", borderRadius: "12px", background: "rgba(15, 23, 42, 0.04)", fontSize: "12px", lineHeight: 1.45 }}>
+            <strong>Open Payments Non-Custodial Settlement:</strong> Direct Wallet A → Wallet B grant over Interledger. TaxiPay held <strong>ETB 0.00</strong>.
+          </div>
           {sameDraft?.quote && (
             <details className="tech">
               <summary>{t.result.technical}</summary>

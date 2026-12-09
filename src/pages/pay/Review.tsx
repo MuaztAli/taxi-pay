@@ -85,7 +85,7 @@ export function ReviewPage({ driverId }: { driverId: string }) {
             <section className="group" aria-live="polite">
               <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", margin: "0 0 12px" }}>
         {[
-          { label: "10 ETB · Bajaj", minor: 1000 },
+          { label: `10 ETB · ${t.common.bajaj}`, minor: 1000 },
           { label: "15 ETB · JIT–Mercato", minor: 1500 },
           { label: "20 ETB · Kochi–Ajip", minor: 2000 },
           { label: "25 ETB · Saris–Hospital", minor: 2500 },

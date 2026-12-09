@@ -3,7 +3,7 @@ import { fmt, locale, useLang, useT } from '../../i18n'
 import { EXAMPLE_DRIVERS, shortName, type PaymentStatus, type Transaction } from '../../lib/domain'
 import { earningsToday, exampleHistory } from '../../lib/examples'
 import { formatEtb, formatValue } from '../../lib/money'
-import { currentDriver, signInAsExample, signOut, transactionsFor, useAppState , syncFromBackend } from '../../lib/store'
+import { currentDriver, signInAsExample, selectDriver, signOut, transactionsFor, useAppState , syncFromBackend } from '../../lib/store'
 import { AppBar, AppScreen, toast } from '../../components/chrome'
 import { Icon } from '../../components/Icon'
 import { Mark } from '../../components/Brand'
@@ -140,7 +140,43 @@ function Dashboard() {
               <div><dt>{t.scan.codeLabel}</dt><dd className="mono">{driver.code}</dd></div>
               <div><dt>{t.common.walletAddress}</dt><dd className="mono">{driver.walletAddress.replace('https://', '$')}</dd></div>
             </dl>
-            <Button variant="secondary" size="m" icon="logout" onClick={signOut}>{t.driver.signOut}</Button>
+            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center", marginTop: "12px" }}>
+            <span style={{ fontSize: "12px", opacity: 0.75 }}>{t.nav.drivers}:</span>
+            {state.registered.map((d) => (
+              <button
+                key={d.id}
+                type="button"
+                onClick={() => selectDriver(d.id)}
+                style={{
+                  padding: "5px 10px",
+                  borderRadius: "999px",
+                  border: d.id === driver.id ? "1.5px solid #0f172a" : "1px solid rgba(15, 23, 42, 0.2)",
+                  background: d.id === driver.id ? "#0f172a" : "#ffffff",
+                  color: d.id === driver.id ? "#ffffff" : "#0f172a",
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  cursor: "pointer"
+                }}
+              >
+                {d.code} · {d.name.split(" ")[0]}
+              </button>
+            ))}
+            <a
+              href="#/driver/register"
+              style={{
+                padding: "5px 10px",
+                borderRadius: "999px",
+                border: "1px dashed rgba(15, 23, 42, 0.35)",
+                fontSize: "12px",
+                fontWeight: 600,
+                textDecoration: "none",
+                color: "inherit"
+              }}
+            >
+              + {t.driver.register}
+            </a>
+          </div>
+          <Button variant="secondary" size="m" icon="logout" onClick={signOut}>{t.driver.signOut}</Button>
           </section>
         </div>
       </div>
