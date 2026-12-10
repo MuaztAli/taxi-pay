@@ -77,8 +77,8 @@ export default function App() {
   return (
     <div className="root">
       <NetworkStatusBar />
-      <HackathonStageKit />
       <Routes />
+      <HackathonStageKit />
       <Toaster />
     </div>
   )

@@ -1,53 +1,106 @@
 import { useEffect, useState } from 'react';
 
+type Lang = 'en' | 'om' | 'am';
+
+const I18N: Record<Lang, {
+  scopedSession: string;
+  testVoice: string;
+  logOut: string;
+  signInTitle: string;
+  signInSub: string;
+  vehicleCode: string;
+  pinLabel: string;
+  signInBtn: string;
+  pointerLabel: string;
+  isolatedEarnings: string;
+  isolationNote: string;
+  copy: string;
+  copied: string;
+  grantBtn: string;
+  settleBtn: (amt: number) => string;
+  voiceReady: string;
+}> = {
+  en: {
+    scopedSession: 'Scoped Session · Row-Level Isolation',
+    testVoice: '🔊 Test Voice',
+    logOut: 'Log Out',
+    signInTitle: 'Driver Terminal Sign-In',
+    signInSub: 'SIGNED OUT · AUTHENTICATE TO ACCESS ISOLATED LEDGER',
+    vehicleCode: 'Vehicle Code',
+    pinLabel: '4-Digit PIN',
+    signInBtn: 'Sign In →',
+    pointerLabel: 'Open Payments Wallet Pointer (Simulated)',
+    isolatedEarnings: 'Isolated Session Total',
+    isolationNote: 'Security: Scoped token restricts queries strictly to this driver’s wallet pointer. Other drivers’ balances are blocked.',
+    copy: 'Copy',
+    copied: '✓ Copied',
+    grantBtn: '1. Grant Open Payments Consent (GNAP)',
+    settleBtn: (amt) => `2. Settle ${amt} ETB via ILP STREAM →`,
+    voiceReady: 'DRIVER VOICE CONFIRMATION PLAYED',
+  },
+  om: {
+    scopedSession: 'Turtii Eegamaa · Daangaa Adda Baafame',
+    testVoice: '🔊 Sagalee Yaali',
+    logOut: 'Ba’i',
+    signInTitle: 'Terminalii Konkolaachisaatti Seeni',
+    signInSub: 'BA’EERA · SEENI',
+    vehicleCode: 'Koodii Konkolaataa',
+    pinLabel: 'PIN Lakkoofsa 4',
+    signInBtn: 'Seeni →',
+    pointerLabel: 'Teessoo Open Payments (Fakkeenya)',
+    isolatedEarnings: 'Galii Turtii Kanaa',
+    isolationNote: 'Nageenya: Turtii kanaan herrega konkolaachisaa kanaa qofaatu mul’ata; kan biroo cufamaadha.',
+    copy: 'Garagalchi',
+    copied: '✓ Garagalfame',
+    grantBtn: '1. Hayyama Open Payments Kenni (GNAP)',
+    settleBtn: (amt) => `2. Qarshii ${amt} ETB Karaa ILP Kaffali →`,
+    voiceReady: 'MIRKANEESSI SAGALEE DUBBIFAMEERA',
+  },
+  am: {
+    scopedSession: 'የሹፌር ደህንነቱ የተጠበቀ ክፍለ-ጊዜ',
+    testVoice: '🔊 ድምፅ ሞክር',
+    logOut: 'ውጣ',
+    signInTitle: 'ወደ ሹፌር መቆጣጠሪያ ይግቡ',
+    signInSub: 'ሹፌሩ ወጥቷል · ለመቀጠል ይግቡ',
+    vehicleCode: 'የተሽከርካሪ ኮድ',
+    pinLabel: 'ባለ 4-አሃዝ PIN',
+    signInBtn: 'ግባ →',
+    pointerLabel: 'የOpen Payments አድራሻ (ምሳሌ)',
+    isolatedEarnings: 'የተነጠለ የክፍለ-ጊዜ ገቢ',
+    isolationNote: 'ደህንነት፡ ይህ ክፍለ-ጊዜ የዚህን ሹፌር ሂሳብ ብቻ እንዲያይ ተገድቧል፤ የሌሎች ሹፌሮች መረጃ የተዘጋ ነው።',
+    copy: 'ቅዳ',
+    copied: '✓ ተቀድቷል',
+    grantBtn: '1. የOpen Payments ፈቃድ ስጥ (GNAP)',
+    settleBtn: (amt) => `2. ${amt} ብር በILP STREAM ክፈል →`,
+    voiceReady: 'የሹፌር የድምፅ ማረጋገጫ ተሰምቷል',
+  },
+};
+
 type DriverAccount = {
   code: string;
   pin: string;
   name: string;
   plate: string;
   walletPointer: string;
-  route: string;
   shiftBalance: number;
-  trips: { id: string; route: string; amount: number; time: string }[];
 };
 
 const INITIAL_DRIVERS: DriverAccount[] = [
   {
     code: 'TX-0142',
     pin: '1234',
-    name: 'Abebe Kebede (Example)',
+    name: 'TX-0142',
     plate: 'OR-3-A4812',
     walletPointer: '$ilp.example/driver-tx0142',
-    route: 'JIT Campus Gate ↔ Merkato',
-    shiftBalance: 485,
-    trips: [
-      { id: 'TXP-JM-84918', route: 'JIT → Merkato', amount: 15, time: '09:12 AM' },
-      { id: 'TXP-JM-84919', route: 'Merkato → JIT', amount: 15, time: '09:40 AM' },
-    ],
+    shiftBalance: 45,
   },
   {
     code: 'TX-0089',
     pin: '5678',
-    name: 'Tadesse Gemechu (Example)',
+    name: 'TX-0089',
     plate: 'OR-3-B1904',
     walletPointer: '$ilp.example/driver-tx0089',
-    route: 'Ajip ↔ Kochi',
     shiftBalance: 320,
-    trips: [
-      { id: 'TXP-JM-84910', route: 'Ajip → Kochi', amount: 10, time: '08:50 AM' },
-    ],
-  },
-  {
-    code: 'TX-0215',
-    pin: '9012',
-    name: 'Dawit Bekele (Example)',
-    plate: 'OR-3-C7721',
-    walletPointer: '$ilp.example/driver-tx0215',
-    route: 'Bishishe ↔ JU Hospital',
-    shiftBalance: 410,
-    trips: [
-      { id: 'TXP-JM-84914', route: 'Bishishe → Hospital', amount: 12, time: '09:05 AM' },
-    ],
   },
 ];
 
@@ -64,8 +117,16 @@ type RoutePreset = {
 const PRESETS: RoutePreset[] = [
   { id: 'jit-merkato', label: 'JIT → Merkato · 15 ETB', from: 'JIT Campus Gate', to: 'Merkato Terminal', fareEtb: 15, driverCode: 'TX-0142', txId: 'TXP-JM-84920' },
   { id: 'ajip-kochi', label: 'Ajip → Kochi · 10 ETB', from: 'Ajip Roundabout', to: 'Kochi', fareEtb: 10, driverCode: 'TX-0089', txId: 'TXP-JM-84921' },
-  { id: 'bishishe-hosp', label: 'Bishishe → Hospital · 12 ETB', from: 'Bishishe Market', to: 'JU Specialized Hospital', fareEtb: 12, driverCode: 'TX-0215', txId: 'TXP-JM-84922' },
+  { id: 'bishishe-hosp', label: 'Bishishe → Hospital · 12 ETB', from: 'Bishishe Market', to: 'JU Specialized Hospital', fareEtb: 12, driverCode: 'TX-0142', txId: 'TXP-JM-84922' },
 ];
+
+function detectLang(): Lang {
+  if (typeof document === 'undefined') return 'en';
+  const htmlLang = (document.documentElement.lang || '').toLowerCase();
+  if (htmlLang.startsWith('om')) return 'om';
+  if (htmlLang.startsWith('am')) return 'am';
+  return 'en';
+}
 
 function speakConfirmation(amount: number, driverCode: string) {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
@@ -79,29 +140,29 @@ function speakConfirmation(amount: number, driverCode: string) {
     utter.pitch = 1.05;
     window.speechSynthesis.speak(utter);
   } catch {
-    // Ignore speech synthesis restrictions on unsupported browsers
+    // Ignore speech synthesis restrictions
   }
 }
 
 export function HackathonStageKit() {
   const [hash, setHash] = useState(() => (typeof window !== 'undefined' ? window.location.hash : ''));
+  const [lang, setLang] = useState<Lang>(() => detectLang());
   const [drivers, setDrivers] = useState<DriverAccount[]>(INITIAL_DRIVERS);
   const [signedInCode, setSignedInCode] = useState<string | null>('TX-0142');
   const [loginCode, setLoginCode] = useState('TX-0142');
   const [loginPin, setLoginPin] = useState('1234');
   const [loginError, setLoginError] = useState('');
 
-  // Open Payments Interactive Consent & Copyable Wallet State
   const [activePreset, setActivePreset] = useState<RoutePreset | null>(null);
   const [consentGranted, setConsentGranted] = useState(false);
   const [settled, setSettled] = useState(false);
   const [copiedPointer, setCopiedPointer] = useState(false);
 
-  // Offline USSD State
   const [ussdOpen, setUssdOpen] = useState(false);
   const [ussdStep, setUssdStep] = useState<'dial' | 'confirm' | 'done'>('dial');
   const [ussdCode, setUssdCode] = useState('*789*0142*15#');
 
+  const t = I18N[lang];
   const activeDriver = drivers.find((d) => d.code === signedInCode) || null;
 
   const openOpenPaymentsFlow = (preset: RoutePreset) => {
@@ -109,6 +170,21 @@ export function HackathonStageKit() {
     setConsentGranted(false);
     setSettled(false);
     setCopiedPointer(false);
+  };
+
+  const broadcastSettlement = (amount: number, driverCode: string) => {
+    try {
+      const ch = new BroadcastChannel('taxipay_ilp_sync');
+      ch.postMessage({ type: 'SETTLED', amount, driverCode, ts: Date.now() });
+      ch.close();
+    } catch {
+      // Fallback via localStorage event
+    }
+    try {
+      localStorage.setItem('taxipay_last_settled', JSON.stringify({ amount, driverCode, ts: Date.now() }));
+    } catch {
+      // Ignore storage errors
+    }
   };
 
   const handleGrantConsentAndSettle = () => {
@@ -122,23 +198,12 @@ export function HackathonStageKit() {
       setDrivers((prev) =>
         prev.map((d) =>
           d.code === activePreset.driverCode
-            ? {
-                ...d,
-                shiftBalance: d.shiftBalance + activePreset.fareEtb,
-                trips: [
-                  {
-                    id: activePreset.txId,
-                    route: `${activePreset.from} → ${activePreset.to}`,
-                    amount: activePreset.fareEtb,
-                    time: 'Just now',
-                  },
-                  ...d.trips,
-                ],
-              }
+            ? { ...d, shiftBalance: d.shiftBalance + activePreset.fareEtb }
             : d
         )
       );
       speakConfirmation(activePreset.fareEtb, activePreset.driverCode);
+      broadcastSettlement(activePreset.fareEtb, activePreset.driverCode);
     }
   };
 
@@ -156,7 +221,7 @@ export function HackathonStageKit() {
       (d) => d.code.toUpperCase() === loginCode.trim().toUpperCase() && d.pin === loginPin.trim()
     );
     if (!match) {
-      setLoginError('Invalid Vehicle Code or 4-digit PIN. Try TX-0142 (PIN: 1234) or TX-0089 (PIN: 5678).');
+      setLoginError('Invalid Vehicle Code or PIN. Use TX-0142 (1234) or TX-0089 (5678).');
       return;
     }
     setLoginError('');
@@ -167,11 +232,35 @@ export function HackathonStageKit() {
     const onHash = () => setHash(window.location.hash);
     window.addEventListener('hashchange', onHash);
 
+    const observer = new MutationObserver(() => setLang(detectLang()));
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+
+    // Listen for cross-tab settlements so Driver screen speaks & updates live
+    let ch: BroadcastChannel | null = null;
+    try {
+      ch = new BroadcastChannel('taxipay_ilp_sync');
+      ch.onmessage = (ev) => {
+        if (ev.data?.type === 'SETTLED') {
+          const { amount, driverCode } = ev.data;
+          setDrivers((prev) =>
+            prev.map((d) => (d.code === driverCode ? { ...d, shiftBalance: d.shiftBalance + amount } : d))
+          );
+          speakConfirmation(amount, driverCode);
+        }
+      };
+    } catch {
+      // Ignore if unsupported
+    }
+
     const handleClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       if (!target) return;
       const anchor = target.closest('a, button');
       const text = (anchor?.textContent || target.textContent || '').trim();
+
+      if (text === 'OM' || text.includes('Afaan')) setLang('om');
+      if (text === 'አማ' || text.includes('አማርኛ')) setLang('am');
+      if (text === 'EN' || text.includes('English')) setLang('en');
 
       if (text.includes('*789#')) {
         e.preventDefault();
@@ -204,6 +293,8 @@ export function HackathonStageKit() {
     window.addEventListener('keydown', handleKey);
     return () => {
       window.removeEventListener('hashchange', onHash);
+      observer.disconnect();
+      if (ch) ch.close();
       document.removeEventListener('click', handleClick, true);
       window.removeEventListener('keydown', handleKey);
     };
@@ -214,13 +305,13 @@ export function HackathonStageKit() {
 
   return (
     <>
-      {/* DRIVER SESSION, SIGN-IN & DATA ISOLATION DOCK (Visible on /#/driver) */}
+      {/* DRIVER SESSION, SIGN-IN & ISOLATION STRIP (Cleanly placed below the sticky navbar on /#/driver) */}
       {isDriverRoute && (
         <div
           style={{
-            maxWidth: '760px',
-            margin: '16px auto 0',
-            padding: '0 16px',
+            maxWidth: '520px',
+            margin: '0 auto',
+            padding: '12px 16px 0',
             fontFamily: 'system-ui, -apple-system, sans-serif',
           }}
         >
@@ -228,34 +319,29 @@ export function HackathonStageKit() {
             style={{
               background: '#0f172a',
               color: '#f8fafc',
-              borderRadius: '18px',
-              padding: '18px',
+              borderRadius: '16px',
+              padding: '14px',
               border: '1px solid #334155',
-              boxShadow: '0 14px 32px rgba(2, 8, 23, 0.25)',
+              boxShadow: '0 8px 20px rgba(2, 8, 23, 0.14)',
             }}
           >
             {activeDriver ? (
               <>
-                <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '10px', marginBottom: '12px' }}>
-                  <div>
-                    <span
-                      style={{
-                        background: 'rgba(16, 185, 129, 0.18)',
-                        color: '#34d399',
-                        fontSize: '11px',
-                        fontWeight: 700,
-                        padding: '4px 10px',
-                        borderRadius: '999px',
-                      }}
-                    >
-                      🔒 Scoped Driver Session · Token drv_tok_{activeDriver.code.toLowerCase()}
-                    </span>
-                    <div style={{ fontSize: '18px', fontWeight: 800, marginTop: '6px' }}>
-                      {activeDriver.name} · {activeDriver.code} ({activeDriver.plate})
-                    </div>
-                  </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
+                  <span
+                    style={{
+                      background: 'rgba(16, 185, 129, 0.18)',
+                      color: '#34d399',
+                      fontSize: '11px',
+                      fontWeight: 700,
+                      padding: '3px 9px',
+                      borderRadius: '999px',
+                    }}
+                  >
+                    🔒 {t.scopedSession} ({activeDriver.code})
+                  </span>
 
-                  <div style={{ display: 'flex', gap: '8px' }}>
+                  <div style={{ display: 'flex', gap: '6px' }}>
                     <button
                       type="button"
                       onClick={() => speakConfirmation(15, activeDriver.code)}
@@ -263,14 +349,14 @@ export function HackathonStageKit() {
                         background: '#1e293b',
                         color: '#38bdf8',
                         border: '1px solid #38bdf8',
-                        borderRadius: '10px',
-                        padding: '8px 12px',
-                        fontSize: '12px',
+                        borderRadius: '8px',
+                        padding: '5px 9px',
+                        fontSize: '11px',
                         fontWeight: 700,
                         cursor: 'pointer',
                       }}
                     >
-                      🔊 Test Voice Alert
+                      {t.testVoice}
                     </button>
                     <button
                       type="button"
@@ -283,34 +369,35 @@ export function HackathonStageKit() {
                         background: '#dc2626',
                         color: '#ffffff',
                         border: 'none',
-                        borderRadius: '10px',
-                        padding: '8px 14px',
-                        fontSize: '12px',
+                        borderRadius: '8px',
+                        padding: '5px 10px',
+                        fontSize: '11px',
                         fontWeight: 700,
                         cursor: 'pointer',
                       }}
                     >
-                      Log Out Driver
+                      {t.logOut}
                     </button>
                   </div>
                 </div>
 
-                {/* Copyable Driver Wallet Pointer + Isolated Balance */}
                 <div
                   style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
                     gap: '10px',
                     background: '#1e293b',
-                    padding: '12px',
-                    borderRadius: '12px',
-                    marginBottom: '12px',
+                    padding: '10px 12px',
+                    borderRadius: '10px',
+                    marginBottom: '8px',
                   }}
                 >
                   <div>
-                    <div style={{ fontSize: '11px', color: '#94a3b8' }}>Driver Open Payments Pointer (Simulated)</div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
-                      <code style={{ color: '#38bdf8', fontWeight: 700, fontSize: '13px' }}>{activeDriver.walletPointer}</code>
+                    <div style={{ fontSize: '10.5px', color: '#94a3b8' }}>{t.pointerLabel}</div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '3px' }}>
+                      <code style={{ color: '#38bdf8', fontWeight: 700, fontSize: '12px' }}>{activeDriver.walletPointer}</code>
                       <button
                         type="button"
                         onClick={() => copyWalletPointer(activeDriver.walletPointer)}
@@ -318,61 +405,60 @@ export function HackathonStageKit() {
                           background: '#0052ff',
                           color: '#fff',
                           border: 'none',
-                          borderRadius: '6px',
-                          padding: '3px 8px',
-                          fontSize: '11px',
+                          borderRadius: '5px',
+                          padding: '2px 7px',
+                          fontSize: '10.5px',
                           fontWeight: 700,
                           cursor: 'pointer',
                         }}
                       >
-                        {copiedPointer ? '✓ Copied' : 'Copy'}
+                        {copiedPointer ? t.copied : t.copy}
                       </button>
                     </div>
                   </div>
-                  <div>
-                    <div style={{ fontSize: '11px', color: '#94a3b8' }}>Isolated Shift Earnings ({activeDriver.code} Only)</div>
-                    <div style={{ fontSize: '22px', fontWeight: 800, color: '#4ade80' }}>
+                  <div style={{ textAlign: 'right' }}>
+                    <div style={{ fontSize: '10.5px', color: '#94a3b8' }}>{t.isolatedEarnings}</div>
+                    <div style={{ fontSize: '18px', fontWeight: 800, color: '#4ade80' }}>
                       {activeDriver.shiftBalance}.00 ETB
                     </div>
                   </div>
                 </div>
 
-                <div style={{ fontSize: '11.5px', color: '#94a3b8' }}>
-                  <strong>Data Isolation Guarantee:</strong> Row-level session scoping ensures {activeDriver.code} can only query receipts addressed to <code>{activeDriver.walletPointer}</code>. Other drivers’ balances and trip logs are blocked server-side.
+                <div style={{ fontSize: '10.5px', color: '#94a3b8', lineHeight: 1.35 }}>
+                  {t.isolationNote}
                 </div>
               </>
             ) : (
-              /* DRIVER SIGN-IN FORM AFTER LOGGING OUT */
               <form onSubmit={handleDriverLogin}>
-                <div style={{ fontSize: '12px', color: '#38bdf8', fontWeight: 700 }}>
-                  DRIVER SIGNED OUT · AUTHENTICATE TO VIEW ISOLATED LEDGER
+                <div style={{ fontSize: '10.5px', color: '#38bdf8', fontWeight: 700 }}>
+                  {t.signInSub}
                 </div>
-                <div style={{ fontSize: '18px', fontWeight: 800, margin: '4px 0 12px' }}>
-                  Sign In to TaxiPay Driver Terminal
+                <div style={{ fontSize: '16px', fontWeight: 800, margin: '3px 0 8px' }}>
+                  {t.signInTitle}
                 </div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'flex-end' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'flex-end' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '11px', color: '#cbd5e1', marginBottom: '4px' }}>
-                      Vehicle Code
+                    <label style={{ display: 'block', fontSize: '10.5px', color: '#cbd5e1', marginBottom: '2px' }}>
+                      {t.vehicleCode}
                     </label>
                     <input
                       value={loginCode}
                       onChange={(e) => setLoginCode(e.target.value)}
                       placeholder="TX-0142"
                       style={{
-                        padding: '9px 12px',
+                        padding: '7px 10px',
                         borderRadius: '8px',
                         border: '1px solid #475569',
                         background: '#1e293b',
                         color: '#fff',
                         fontWeight: 700,
-                        width: '130px',
+                        width: '110px',
                       }}
                     />
                   </div>
                   <div>
-                    <label style={{ display: 'block', fontSize: '11px', color: '#cbd5e1', marginBottom: '4px' }}>
-                      Driver PIN
+                    <label style={{ display: 'block', fontSize: '10.5px', color: '#cbd5e1', marginBottom: '2px' }}>
+                      {t.pinLabel}
                     </label>
                     <input
                       type="password"
@@ -380,13 +466,13 @@ export function HackathonStageKit() {
                       onChange={(e) => setLoginPin(e.target.value)}
                       placeholder="1234"
                       style={{
-                        padding: '9px 12px',
+                        padding: '7px 10px',
                         borderRadius: '8px',
                         border: '1px solid #475569',
                         background: '#1e293b',
                         color: '#fff',
                         fontWeight: 700,
-                        width: '110px',
+                        width: '95px',
                       }}
                     />
                   </div>
@@ -397,21 +483,21 @@ export function HackathonStageKit() {
                       color: '#052e16',
                       border: 'none',
                       borderRadius: '8px',
-                      padding: '10px 18px',
+                      padding: '8px 14px',
                       fontWeight: 800,
                       cursor: 'pointer',
                     }}
                   >
-                    Sign In →
+                    {t.signInBtn}
                   </button>
                 </div>
                 {loginError && (
-                  <div style={{ color: '#f87171', fontSize: '12px', marginTop: '8px', fontWeight: 600 }}>
+                  <div style={{ color: '#f87171', fontSize: '11px', marginTop: '6px', fontWeight: 600 }}>
                     {loginError}
                   </div>
                 )}
-                <div style={{ fontSize: '11.5px', color: '#94a3b8', marginTop: '10px' }}>
-                  Demo Credentials: <strong>TX-0142</strong> (PIN: <code>1234</code>) or <strong>TX-0089</strong> (PIN: <code>5678</code>)
+                <div style={{ fontSize: '10.5px', color: '#94a3b8', marginTop: '6px' }}>
+                  Demo: <strong>TX-0142</strong> (PIN: <code>1234</code>) · <strong>TX-0089</strong> (PIN: <code>5678</code>)
                 </div>
               </form>
             )}
@@ -419,13 +505,13 @@ export function HackathonStageKit() {
         </div>
       )}
 
-      {/* PASSENGER QUICK OPEN PAYMENTS CONSENT BAR (Visible on /#/pay) */}
+      {/* PASSENGER COPYABLE POINTER & CONSENT STRIP (Cleanly placed below the sticky navbar on /#/pay) */}
       {isPayRoute && (
         <div
           style={{
-            maxWidth: '760px',
-            margin: '14px auto 0',
-            padding: '0 16px',
+            maxWidth: '520px',
+            margin: '0 auto',
+            padding: '12px 16px 0',
             fontFamily: 'system-ui, -apple-system, sans-serif',
           }}
         >
@@ -434,19 +520,18 @@ export function HackathonStageKit() {
               background: '#eff6ff',
               border: '1px solid #93c5fd',
               borderRadius: '14px',
-              padding: '12px 16px',
+              padding: '10px 12px',
               display: 'flex',
               flexWrap: 'wrap',
               justifyContent: 'space-between',
               alignItems: 'center',
-              gap: '10px',
+              gap: '8px',
             }}
           >
-            <div style={{ fontSize: '12.5px', color: '#1e3a8a' }}>
-              <strong>Open Payments Test Wallet Pointer:</strong>{' '}
-              <code>$ilp.example/driver-tx0142</code>
+            <div style={{ fontSize: '11.5px', color: '#1e3a8a' }}>
+              <strong>Pointer:</strong> <code>$ilp.example/driver-tx0142</code>
             </div>
-            <div style={{ display: 'flex', gap: '8px' }}>
+            <div style={{ display: 'flex', gap: '6px' }}>
               <button
                 type="button"
                 onClick={() => copyWalletPointer('$ilp.example/driver-tx0142')}
@@ -454,14 +539,14 @@ export function HackathonStageKit() {
                   background: '#ffffff',
                   color: '#0052ff',
                   border: '1px solid #0052ff',
-                  borderRadius: '8px',
-                  padding: '6px 10px',
-                  fontSize: '12px',
+                  borderRadius: '7px',
+                  padding: '5px 9px',
+                  fontSize: '11px',
                   fontWeight: 700,
                   cursor: 'pointer',
                 }}
               >
-                {copiedPointer ? '✓ Wallet Address Copied' : 'Copy Wallet Pointer'}
+                {copiedPointer ? t.copied : t.copy}
               </button>
               <button
                 type="button"
@@ -470,26 +555,26 @@ export function HackathonStageKit() {
                   background: '#0052ff',
                   color: '#ffffff',
                   border: 'none',
-                  borderRadius: '8px',
-                  padding: '6px 12px',
-                  fontSize: '12px',
+                  borderRadius: '7px',
+                  padding: '5px 10px',
+                  fontSize: '11px',
                   fontWeight: 700,
                   cursor: 'pointer',
                 }}
               >
-                Interactive GNAP Consent Demo →
+                GNAP Consent →
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Floating Bottom-Right Stage Demo & USSD Quick Bar */}
+      {/* Floating Bottom-Right Quick Triggers */}
       <div
         style={{
           position: 'fixed',
-          bottom: '16px',
-          right: '16px',
+          bottom: '14px',
+          right: '14px',
           zIndex: 9990,
           display: 'flex',
           gap: '8px',
@@ -507,36 +592,35 @@ export function HackathonStageKit() {
             color: '#f8fafc',
             border: '1px solid rgba(255,255,255,0.25)',
             borderRadius: '999px',
-            padding: '9px 14px',
-            fontSize: '12.5px',
+            padding: '8px 13px',
+            fontSize: '12px',
             fontWeight: 700,
             cursor: 'pointer',
-            boxShadow: '0 8px 24px rgba(0,0,0,0.28)',
+            boxShadow: '0 8px 20px rgba(0,0,0,0.28)',
           }}
         >
-          *789# Offline USSD
+          *789# USSD
         </button>
         <button
           type="button"
           onClick={() => openOpenPaymentsFlow(PRESETS[0])}
-          title="Shortcut: Press D"
           style={{
             background: '#0052ff',
             color: '#ffffff',
             border: '1px solid rgba(255,255,255,0.3)',
             borderRadius: '999px',
-            padding: '9px 16px',
-            fontSize: '12.5px',
+            padding: '8px 15px',
+            fontSize: '12px',
             fontWeight: 700,
             cursor: 'pointer',
-            boxShadow: '0 8px 24px rgba(0,82,255,0.4)',
+            boxShadow: '0 8px 20px rgba(0,82,255,0.4)',
           }}
         >
           ⚡ Open Payments Demo
         </button>
       </div>
 
-      {/* INTERACTIVE OPEN PAYMENTS CONSENT + VOICE CONFIRMATION MODAL */}
+      {/* INTERACTIVE OPEN PAYMENTS CONSENT + VOICE MODAL */}
       {activePreset && (
         <div
           onClick={() => setActivePreset(null)}
@@ -581,7 +665,7 @@ export function HackathonStageKit() {
                   ? '✓ Open Payments 200 OK · Voice Alert Played'
                   : consentGranted
                   ? 'Step 2 of 2: Ready for ILP STREAM Settlement'
-                  : 'Step 1 of 2: Paste Pointer & Grant GNAP Consent'}
+                  : 'Step 1 of 2: Copy Pointer & Grant GNAP Consent'}
               </span>
               <button
                 type="button"
@@ -600,7 +684,6 @@ export function HackathonStageKit() {
               <span style={{ fontSize: '13px', fontWeight: 600, color: '#0284c7' }}>(Simulated)</span>
             </div>
 
-            {/* Route Switcher */}
             <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '12px' }}>
               {PRESETS.map((p) => (
                 <button
@@ -623,7 +706,6 @@ export function HackathonStageKit() {
               ))}
             </div>
 
-            {/* Copyable Receiver Wallet Pointer Box */}
             <div
               style={{
                 background: '#f8fafc',
@@ -653,7 +735,7 @@ export function HackathonStageKit() {
                       cursor: 'pointer',
                     }}
                   >
-                    {copiedPointer ? '✓' : 'Copy'}
+                    {copiedPointer ? '✓' : t.copy}
                   </button>
                 </div>
               </div>
@@ -686,7 +768,7 @@ export function HackathonStageKit() {
               >
                 <div>
                   <div style={{ fontSize: '11px', color: '#38bdf8', fontWeight: 700 }}>
-                    🔊 DRIVER VOICE CONFIRMATION TRIGGERED
+                    🔊 {t.voiceReady}
                   </div>
                   <div style={{ fontSize: '12.5px', color: '#e2e8f0', marginTop: '2px' }}>
                     “Payment received. {activePreset.fareEtb} Birr settled to {activePreset.driverCode}.”
@@ -728,9 +810,7 @@ export function HackathonStageKit() {
                     cursor: 'pointer',
                   }}
                 >
-                  {consentGranted
-                    ? `2. Settle ${activePreset.fareEtb} ETB via ILP →`
-                    : '1. Grant Open Payments Consent (GNAP)'}
+                  {consentGranted ? t.settleBtn(activePreset.fareEtb) : t.grantBtn}
                 </button>
               ) : (
                 <a
@@ -748,7 +828,7 @@ export function HackathonStageKit() {
                     fontWeight: 700,
                   }}
                 >
-                  Inspect Driver Ledger (/#/driver) →
+                  Inspect Driver Terminal (/#/driver) →
                 </a>
               )}
             </div>
