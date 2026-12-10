@@ -57,9 +57,9 @@ export default {
       if (url.pathname === '/api/drivers' && request.method === 'POST') {
         const d = (await request.json()) as Driver
         await env.DB.prepare(
-          `INSERT INTO drivers (id, code, name, phone, vehicle, plate, route, wallet_address, example)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-           ON CONFLICT(id) DO UPDATE SET
+          `INSERT INTO drivers (id, code, name, phone, vehicle, plate, route, wallet_address, example, pin)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+           ON CONFLICT(code) DO UPDATE SET
              name = excluded.name,
              phone = excluded.phone,
              vehicle = excluded.vehicle,
