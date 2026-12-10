@@ -212,3 +212,9 @@ body, h1, h2, h3, .hero__title, .brand__city {
     padding-bottom: 24px !important;
   }
 }
+
+/* Frosted glass backdrop on sticky top navbar so scrolled text never bleeds through */
+header, .topbar, .nav {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
