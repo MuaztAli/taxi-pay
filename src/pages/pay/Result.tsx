@@ -120,7 +120,7 @@ export function ResultPage({ txId }: { txId: string }) {
           )}
         </div>
         <ActionBar>
-          <Button block to="/" variant="primary">{t.common.done}</Button>
+          <Button block variant="primary" onClick={() => window.location.replace("#/")}>{t.common.done}</Button>
           <Button block variant="secondary" to="/pay" icon="scan">{t.result.newPayment}</Button>
         </ActionBar>
       </div>

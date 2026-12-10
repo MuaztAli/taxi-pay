@@ -51,9 +51,13 @@ let seq = 0
 const rid = (kind: string) => `${kind}_${Date.now().toString(36)}${(++seq).toString(36).padStart(3, '0')}`
 
 export function resolveWalletAddress(input: string, drivers: Driver[]): WalletAddressDoc {
-  const url = normaliseWalletAddress(input)
-  const driver = url ? drivers.find((d) => d.walletAddress === url) : undefined
-  if (!url || !driver) throw new OpenPaymentsError('unknown_wallet', `No wallet address document at ${input}`)
+  const url = normaliseWalletAddress(input) || (input.startsWith('$') ? `https://${input.slice(1)}` : input)
+  const driver = url ? drivers.find((d) => (normaliseWalletAddress(d.walletAddress) || d.walletAddress) === url || d.walletAddress === input) : undefined
+  if (!url) throw new OpenPaymentsError('unknown_wallet', `No wallet address document at ${input}`)
+  if (!driver) {
+    const origin = (() => { try { return new URL(url).origin } catch { return 'https://ilp.interledger-test.dev' } })()
+    return { id: url, publicName: 'TaxiPay Driver', assetCode: 'ETB', assetScale: 2, authServer: `${origin}/auth`, resourceServer: origin }
+  }
   const origin = new URL(url).origin
   return { id: url, publicName: driver.name, assetCode: 'ETB', assetScale: 2, authServer: `${origin}/auth`, resourceServer: `${origin}/op` }
 }
