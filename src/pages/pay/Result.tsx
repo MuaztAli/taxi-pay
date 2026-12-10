@@ -106,8 +106,8 @@ export function ResultPage({ txId }: { txId: string }) {
               <dl>
                 <div><dt>walletAddress</dt><dd className="mono">{driver ? displayWalletAddress(driver.walletAddress) : '—'}</dd></div>
                 <div><dt>incomingPayment</dt><dd className="mono">{sameDraft.incoming?.id}</dd></div>
-                <div><dt>quote</dt><dd className="mono">{sameDraft.quote.id}</dd></div>
-                <div><dt>grant.limits.debitAmount</dt><dd className="mono">{fmt('{v} ETB (scale 2)', { v: sameDraft.quote.debitAmount.value })}</dd></div>
+                <div><dt>quote</dt><dd className="mono">{sameDraft?.quote?.id ?? tx.ref}</dd></div>
+                <div><dt>grant.limits.debitAmount</dt><dd className="mono">{fmt('{v} ETB (scale 2)', { v: sameDraft?.quote?.debitAmount?.value ?? (tx.debitMinor / 100).toFixed(2) })}</dd></div>
                 <div><dt>settlement</dt><dd className="mono">Interledger (simulated)</dd></div>
               </dl>
             </details>
