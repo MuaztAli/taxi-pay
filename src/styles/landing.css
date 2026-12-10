@@ -441,31 +441,47 @@
   }
 }
 
-
 /* === HIGH-CONTRAST STICKY NAV BAR === */
+/* Unified full-width sticky header matching TaxiPay Jimma top bar */
+#root > div > header:first-of-type,
+#root > main > header:first-of-type,
+.topbar,
+.app-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  width: 100%;
+  background: #1e293b;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+/* Seamless full-width pill row aligned flush with the logo bar */
 .landing-nav,
 .hero-nav,
 nav[aria-label] {
   position: sticky;
   top: 0;
-  z-index: 50;
-  background: rgba(15, 23, 42, 0.92);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  z-index: 55;
+  width: 100%;
+  margin: 0;
+  padding: 8px 16px 10px;
+  background: #1e293b;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+  box-sizing: border-box;
 }
 
 .landing-nav a,
 .hero-nav a,
 nav[aria-label] a {
   color: #f8fafc !important;
-  background: rgba(30, 41, 59, 0.85);
+  background: rgba(51, 65, 85, 0.55);
   border: 1px solid rgba(148, 163, 184, 0.25);
 }
 
 .landing-nav a:hover,
 .hero-nav a:hover,
 nav[aria-label] a:hover {
-  background: #0284c7;
+  background: #2563eb;
   color: #ffffff !important;
-  border-color: #38bdf8;
+  border-color: #60a5fa;
 }
