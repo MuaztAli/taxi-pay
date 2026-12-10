@@ -89,6 +89,30 @@ function Dashboard() {
     { id: 'cancelled', label: t.status.cancelled },
   ]
 
+  const exportShiftCsv = () => {
+    const rows = [
+      ["Transaction ID", "Driver Code", "Driver Name", "Plate", "Amount (ETB)", "Payer Wallet", "Status", "Timestamp"],
+      ...txs.map((x) => [
+        x.id,
+        driver.code,
+        driver.name,
+        driver.plate,
+        (x.receiveMinor / 100).toFixed(2),
+        x.senderWallet,
+        x.status,
+        new Date(x.createdAt).toISOString(),
+      ]),
+    ];
+    const csv = rows.map((r) => r.map((v) => JSON.stringify(String(v))).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `taxipay-${driver.code}-shift-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <AppScreen>
       <AppBar />
@@ -108,6 +132,7 @@ function Dashboard() {
             <div className="earn__actions">
               <Button variant="light" icon="qr" to="/driver/qr">{t.driver.showQr}</Button>
               <Button variant="ghost" icon="print" to="/driver/sticker">{t.driver.sticker}</Button>
+            <Button variant="ghost" onClick={exportShiftCsv}>Export Shift CSV</Button>
             </div>
           </section>
 
