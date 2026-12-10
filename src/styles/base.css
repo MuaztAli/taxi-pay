@@ -150,3 +150,65 @@ body, h1, h2, h3, .hero__title, .brand__city {
     opacity: 0.28;
   }
 }
+
+/* Zero-scroll single-viewport hero on PC and Mobile */
+.hero {
+  min-height: 100dvh !important;
+  height: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+}
+.hero__title {
+  font-size: clamp(2.1rem, 4.2vw, 4.3rem) !important;
+  line-height: 1.02 !important;
+  max-width: 14ch !important;
+}
+.hero__inner {
+  padding-top: 96px !important;
+  padding-bottom: 28px !important;
+  gap: 14px !important;
+}
+.hero__copy {
+  gap: 12px !important;
+}
+.hero__foot {
+  gap: 14px !important;
+}
+.hero__lead {
+  font-size: clamp(0.95rem, 1.1vw, 1.12rem) !important;
+  max-width: 44ch !important;
+}
+
+@media (min-width: 1024px) {
+  .hero {
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+  }
+  .hero__photo-frame {
+    width: 43vw !important;
+    max-width: 600px !important;
+    height: 58vh !important;
+    max-height: 440px !important;
+    top: 52% !important;
+    right: 3.5vw !important;
+  }
+}
+
+@media (max-width: 1023px) {
+  .hero__photo-frame {
+    position: relative !important;
+    inset: auto !important;
+    width: calc(100% - 2 * var(--gutter, 20px)) !important;
+    height: 175px !important;
+    margin: 88px auto 0 !important;
+    transform: none !important;
+    border-radius: 18px !important;
+    opacity: 1 !important;
+  }
+  .hero__inner {
+    padding-top: 16px !important;
+    padding-bottom: 24px !important;
+  }
+}
