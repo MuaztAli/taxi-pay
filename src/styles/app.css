@@ -396,3 +396,70 @@
   .sticker { width: 100mm; max-width: none; }
   .sticker__inner { border-radius: 0; box-shadow: none; width: 100mm; height: 150mm; }
 }
+
+
+/* === TAXIPAY INTERACTIVE STATES (0x03) === */
+
+/* 1. Sticky Top Bar with z-index stacking */
+header, .app-header, nav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  backdrop-filter: blur(8px);
+}
+
+/* 2. Relative Card Container + Absolute Status Badge */
+.driver-card, .card, section {
+  position: relative;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.driver-card:hover, .card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+}
+
+/* 3. Interactive :hover and Accessible :focus-visible States */
+button, a[href], input, select {
+  transition: background-color 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
+}
+
+button:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+button:focus-visible,
+a[href]:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #38bdf8;
+  outline-offset: 2px;
+}
+
+/* 4. Structural Pseudo-classes (:first-child & :nth-child) for Transaction Lists */
+table tbody tr:nth-child(even),
+ul li:nth-child(even) {
+  background-color: rgba(148, 163, 184, 0.08);
+}
+
+table tbody tr:first-child,
+ul li:first-child {
+  font-weight: 600;
+}
+
+/* 5. Decorative ::after Indicators for Primary Submit Buttons & Required Fields */
+button[type="submit"]::after {
+  content: " \2192";
+  font-weight: 700;
+}
+
+label.required::after {
+  content: " *";
+  color: #ef4444;
+  font-weight: 700;
+}
