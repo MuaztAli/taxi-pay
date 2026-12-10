@@ -89,11 +89,11 @@
     background: linear-gradient(to bottom, #04107a 0%, #1a3a90 12%, #24479a 22%, #284c9c 34%, #22439a 44%, #163090 52%, #0e1d82 62%, #0d1674 70%, #191a4d 79%, #0b0717 88%, #050100 100%);
   }
   .hero__photo { left: auto; width: 54vw; }
-  .hero__photo img { object-position: 50% 58%; }
+  .hero__photo img { object-position: 62% 52%; }
   /* feather: a mask is cleaner than painting a colour over the photo */
   .hero__photo { -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 34%); mask-image: linear-gradient(to right, transparent 0%, #000 34%); }
   .hero__shade { background: linear-gradient(to bottom, rgba(4, 10, 60, 0.25) 0%, rgba(4, 10, 60, 0) 25%, rgba(3, 4, 12, 0) 72%, rgba(3, 4, 12, 0.6) 100%); }
-  .hero__inner { justify-content: center; padding-top: 120px; padding-bottom: 96px; gap: 40px; }
+  .hero__inner { justify-content: center; padding-top: 84px; padding-bottom: 44px; gap: 20px; }
   .hero__copy { max-width: 640px; gap: 28px; }
   .hero__title { max-width: none; }
   .hero__foot { gap: 40px; }

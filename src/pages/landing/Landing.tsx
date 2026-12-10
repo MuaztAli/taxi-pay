@@ -100,6 +100,31 @@ function Hero() {
         priority
       />
       <div className="hero__shade" aria-hidden="true" />
+      <a
+        href="#/pay?route=JIT%20Campus%20%E2%86%92%20Merkato&amount=15"
+        style={{
+          position: 'absolute',
+          right: '6vw',
+          bottom: '64px',
+          zIndex: 4,
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: '10px',
+          padding: '10px 16px',
+          borderRadius: '999px',
+          background: 'rgba(10, 26, 51, 0.78)',
+          border: '1px solid rgba(96, 165, 250, 0.5)',
+          color: '#ffffff',
+          fontSize: '13px',
+          fontWeight: 500,
+          textDecoration: 'none',
+          backdropFilter: 'blur(10px)',
+          boxShadow: '0 10px 25px rgba(0, 0, 0, 0.35)',
+        }}
+      >
+        <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#22c55e', boxShadow: '0 0 8px #22c55e' }} />
+        <span>Live Demo: JIT → Merkato · <strong>15 ETB</strong> →</span>
+      </a>
       <div className="hero__inner">
         <div className="hero__copy">
           <p className="hero__kicker enter" style={stagger(0)}><span aria-hidden="true" className="hero__rule" />{t.hero.built}</p>
