@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { registerDriver, selectDriver, signOut } from '../lib/store';
+import { registerDriver, selectDriver, signOut, syncFromBackend } from '../lib/store';
 
 type Lang = 'en' | 'om' | 'am';
 
@@ -257,6 +257,14 @@ export function HackathonStageKit() {
   const [activePreset, setActivePreset] = useState<RoutePreset | null>(null);
   const [consentGranted, setConsentGranted] = useState(false);
   const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    syncFromBackend().catch(() => {});
+    const timer = setInterval(() => {
+      syncFromBackend().catch(() => {});
+    }, 3000);
+    return () => clearInterval(timer);
+  }, []);
+
   const [copiedPointer, setCopiedPointer] = useState(false);
 
   // Offline USSD State
