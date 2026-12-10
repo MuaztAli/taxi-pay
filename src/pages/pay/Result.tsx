@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useRef, useMemo, useState } from 'react'
 import { fmt, locale, useLang, useT } from '../../i18n'
 import { displayWalletAddress, shortName } from '../../lib/domain'
 import { formatEtb } from '../../lib/money'
@@ -42,6 +42,28 @@ export function ResultPage({ txId }: { txId: string }) {
       /* the person closed the share sheet */
     }
   }
+
+  const announcedRef = useRef<string | null>(null)
+  useEffect(() => {
+    if (!tx || tx.status !== 'completed' || announcedRef.current === tx.id) return
+    announcedRef.current = tx.id
+    try {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel()
+        const etb = (tx.receiveMinor / 100).toFixed(2)
+        const targetName = shortName(tx.driverName)
+        const msg = lang === 'om'
+          ? `Kaffaltiin birrii ${etb} gara ${targetName} ergameera.`
+          : lang === 'am'
+            ? `ወደ ${targetName} የ${etb} ብር ክፍያ ተልኳል።`
+            : `Payment sent to ${targetName}: ${etb} birr.`
+        const utter = new SpeechSynthesisUtterance(msg)
+        utter.lang = lang === 'am' ? 'am-ET' : lang === 'om' ? 'om-ET' : 'en-US'
+        utter.rate = 0.98
+        window.speechSynthesis.speak(utter)
+      }
+    } catch {}
+  }, [tx, lang])
 
   const retry = () => {
     if (sameDraft) setDraft({ ...sameDraft, quote: undefined, grant: undefined, token: undefined, txId: undefined, outcome: 'success' })

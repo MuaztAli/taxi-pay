@@ -193,7 +193,7 @@ function speakConfirmation(amount: number, driverCode: string) {
     window.speechSynthesis.cancel();
     const spokenCode = driverCode.replace('-', ' ').split('').join(' ');
     const utter = new SpeechSynthesisUtterance(
-      `Payment received. ${amount} Birr settled to Taxi ${spokenCode} via Open Payments.`
+      `Payment sent to Taxi ${spokenCode}. ${amount} Birr settled via Open Payments.`
     );
     utter.rate = 0.98;
     utter.pitch = 1.05;
