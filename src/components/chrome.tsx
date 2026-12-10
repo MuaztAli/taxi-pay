@@ -37,12 +37,15 @@ export function LangSwitch({ tone = 'ink' }: { tone?: 'ink' | 'light' }) {
   const lang = useLang()
   const t = useT()
   return (
-    <div className={`lang lang--${tone}`} role="group" aria-label={t.common.language}>
+    <div style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
+      <ThemeToggle tone={tone} />
+      <div className={`lang lang--${tone}`} role="group" aria-label={t.common.language}>
       {LANGS.map((l: Lang) => (
         <button key={l} type="button" className="lang__opt" aria-pressed={l === lang} lang={l} onClick={() => setLang(l)} title={DICTS[l].lang[l]}>
           {DICTS[l].meta.short}
         </button>
       ))}
+    </div>
     </div>
   )
 }
