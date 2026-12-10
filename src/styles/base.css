@@ -86,7 +86,7 @@ ol, ul { padding: 0; list-style: none; }
 /* ── Motion ──────────────────────────────────────────────── */
 /* Scroll reveals (see lib/motion.ts). Only hidden when JS has opted in. */
 .motion [data-reveal] {
-  opacity: 0; transform: translate3d(0, 28px, 0);
+  opacity: 0; transform: translate3d(0, 56px, 0);
   transition: opacity 0.9s var(--ease), transform 1.1s var(--ease);
   transition-delay: calc(var(--i, 0) * 90ms);
 }

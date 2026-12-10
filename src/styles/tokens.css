@@ -91,8 +91,8 @@
  * Ethiopic has no true italic: emphasis switches to colour instead of a
  * synthesised slant. */
 :root:lang(am) {
-  --font-display: 'Noto Serif Ethiopic', 'Instrument Serif', Georgia, serif;
-  --font-sans: 'Noto Sans Ethiopic', 'Inter Variable', system-ui, sans-serif;
+  --font-display: 'Noto Serif Ethiopic', 'Lexend Deca', Georgia, sans-serif;
+  --font-sans: 'Noto Sans Ethiopic', 'Lexend Deca', system-ui, sans-serif;
   --display-tracking: 0;
   --display-leading: 1.18;
   --t-hero: clamp(2.4rem, 1.3rem + 4.6vw, 5.6rem);
