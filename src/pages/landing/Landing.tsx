@@ -92,7 +92,7 @@ function Hero() {
   return (
     <section ref={ref} className="hero on-dark" id="top" aria-labelledby="hero-title">
       <Photo
-        name="jimma-night"
+        name="hero-pay"
         widths={[900, 1600]}
         sizes="(min-width: 1024px) 54vw, 100vw"
         alt="A blue bajaj moving through a Jimma street at dusk, streetlights coming on under a deep blue sky"
@@ -114,9 +114,35 @@ function Hero() {
             <Button variant="light" arrow to="/pay">{t.hero.ctaPay}</Button>
             <Button variant="secondary" to="/driver">{t.hero.ctaDriver}</Button>
           </div>
+          <div className="enter" style={{ ...stagger(6), marginTop: '14px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
+            <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.75)', fontWeight: 500 }}>Try a Jimma route:</span>
+            {[
+              { label: 'JIT Campus → Merkato', fare: 15 },
+              { label: 'Ajip → Kochi', fare: 10 },
+              { label: 'Bishishe → Hospital', fare: 12 },
+            ].map((r) => (
+              <a
+                key={r.label}
+                href={`#/pay?route=${encodeURIComponent(r.label)}&amount=${r.fare}`}
+                style={{
+                  fontSize: '12px',
+                  padding: '6px 12px',
+                  borderRadius: '999px',
+                  background: 'rgba(255, 255, 255, 0.14)',
+                  border: '1px solid rgba(255, 255, 255, 0.28)',
+                  color: '#ffffff',
+                  textDecoration: 'none',
+                  backdropFilter: 'blur(6px)',
+                  transition: 'transform 0.18s ease, background 0.18s ease',
+                }}
+              >
+                {r.label} · <strong>{r.fare} ETB</strong>
+              </a>
+            ))}
+          </div>
         </div>
       </div>
-      <p className="hero__credit"><span>{t.hero.place}</span> · Rod Waddington, CC BY-SA 2.0</p>
+      <p className="hero__credit"><span>{t.hero.place}</span> · Instant Mobile Fare Settlement</p>
     </section>
   )
 }
