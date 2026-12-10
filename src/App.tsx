@@ -1,4 +1,6 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import { UssdSimulator } from './pages/ussd/UssdSimulator'
+import { getOutbox, flushOutbox, useAppState } from './lib/store'
 import { match, useRoute, useScrollTopOnRoute } from './lib/router'
 import { Toaster } from './components/chrome'
 import { Landing } from './pages/landing/Landing'
@@ -32,6 +34,7 @@ function Routes() {
   if (path === '/driver/register') return <RegisterPage />
   if (path === '/driver/qr') return <QrPage />
   if (path === '/driver/sticker') return <StickerPage />
+  if (path === '/ussd') return <UssdSimulator />
   if (path === '/design') return <DesignSystem />
   return <NotFound />
 }
@@ -39,8 +42,30 @@ function Routes() {
 const TITLES: [RegExp, string][] = [
   [/^\/pay/, 'Pay a fare · TaxiPay'],
   [/^\/driver/, 'Driver · TaxiPay'],
+  [/^\/ussd/, 'USSD *889# · TaxiPay'],
   [/^\/design/, 'Design system · TaxiPay'],
 ]
+
+function NetworkStatusBar() {
+  useAppState()
+  const [online, setOnline] = useState(typeof navigator === "undefined" ? true : navigator.onLine)
+  const queued = getOutbox().length
+  useEffect(() => {
+    const on = () => { setOnline(true); void flushOutbox() }
+    const off = () => setOnline(false)
+    window.addEventListener("online", on)
+    window.addEventListener("offline", off)
+    return () => { window.removeEventListener("online", on); window.removeEventListener("offline", off) }
+  }, [])
+  if (online && queued === 0) return null
+  return (
+    <div role="status" style={{ background: online ? "#0369a1" : "#b45309", color: "#fff", fontSize: 12, fontWeight: 600, padding: "6px 12px", textAlign: "center" }}>
+      {!online
+        ? `Offline mode: fares queued locally (${queued} pending) and will auto-sync when data returns`
+        : `Syncing ${queued} queued offline fare(s) to D1 ledger...`}
+    </div>
+  )
+}
 
 export default function App() {
   const { path } = useRoute()
@@ -50,6 +75,7 @@ export default function App() {
   }, [path])
   return (
     <div className="root">
+      <NetworkStatusBar />
       <Routes />
       <Toaster />
     </div>

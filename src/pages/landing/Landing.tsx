@@ -61,6 +61,7 @@ function Nav() {
           <a href="#top" className="nav__logo" aria-label="TaxiPay Jimma"><Logo size={30} tone={solid ? 'ink' : 'light'} showPlace /></a>
           <nav className="nav__links" aria-label="Primary">
             {links.map(([href, label]) => <a key={href} href={href}>{label}</a>)}
+          <a href="#/ussd" style={{ fontWeight: 700 }}>*889# USSD</a>
           </nav>
           <div className="nav__end">
             <LangSwitch tone={solid ? 'ink' : 'light'} />

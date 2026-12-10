@@ -119,13 +119,80 @@ export function signOut() {
   setState((s) => ({ ...s, driverId: null }))
 }
 
+const OUTBOX_KEY = "taxipay.outbox.v1"
+
+export function getOutbox(): Transaction[] {
+  if (typeof localStorage === "undefined") return []
+  try {
+    const raw = localStorage.getItem(OUTBOX_KEY)
+    return raw ? (JSON.parse(raw) as Transaction[]) : []
+  } catch {
+    return []
+  }
+}
+
+function saveOutbox(items: Transaction[]) {
+  if (typeof localStorage === "undefined") return
+  try {
+    localStorage.setItem(OUTBOX_KEY, JSON.stringify(items))
+  } catch {}
+}
+
+export async function flushOutbox() {
+  if (typeof fetch === "undefined") return
+  if (typeof navigator !== "undefined" && !navigator.onLine) return
+  const queue = getOutbox()
+  if (!queue.length) return
+  const remaining: Transaction[] = []
+  for (const tx of queue) {
+    try {
+      const res = await fetch("/api/transactions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Idempotency-Key": tx.id },
+        body: JSON.stringify(tx),
+      })
+      if (!res.ok) remaining.push(tx)
+    } catch {
+      remaining.push(tx)
+    }
+  }
+  saveOutbox(remaining)
+  emit()
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("online", () => { void flushOutbox() })
+}
+
 export function upsertTransaction(tx: Transaction) {
+  const duplicate = state.transactions.find(
+    (t) =>
+      t.id === tx.id ||
+      (t.driverId === tx.driverId &&
+        t.debitMinor === tx.debitMinor &&
+        t.status === tx.status &&
+        Math.abs(t.createdAt - tx.createdAt) < 15000 &&
+        t.id !== tx.id)
+  )
+  if (duplicate && duplicate.id !== tx.id) return
+
   setState((s) => ({ ...s, transactions: [tx, ...s.transactions.filter((t) => t.id !== tx.id)] }))
-  if (typeof fetch !== 'undefined') {
-    void fetch('/api/transactions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+  if (typeof fetch !== "undefined") {
+    const offline = typeof navigator !== "undefined" && !navigator.onLine
+    if (offline) {
+      const q = getOutbox()
+      saveOutbox([tx, ...q.filter((item) => item.id !== tx.id)])
+      emit()
+      return
+    }
+    void fetch("/api/transactions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Idempotency-Key": tx.id },
       body: JSON.stringify(tx),
+    }).catch(() => {
+      const q = getOutbox()
+      saveOutbox([tx, ...q.filter((item) => item.id !== tx.id)])
+      emit()
     })
   }
 }
