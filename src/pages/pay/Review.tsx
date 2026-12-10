@@ -144,6 +144,20 @@ export function ReviewPage({ driverId }: { driverId: string }) {
             style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid rgba(15, 23, 42, 0.25)', fontSize: '14px' }}
           />
         </div>
+        <div style={{ margin: '12px 0 8px', padding: '10px 12px', borderRadius: '12px', border: '1px solid rgba(15, 23, 42, 0.2)', background: '#ffffff' }}>
+          <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, marginBottom: '4px', color: '#0f172a' }}>
+            Passenger Phone (optional SMS receipt)
+          </label>
+          <input
+            type="tel"
+            placeholder="+251923632598"
+            defaultValue={typeof window !== 'undefined' ? (localStorage.getItem('taxipay_payer_phone') || '') : ''}
+            onChange={(e) => {
+              try { localStorage.setItem('taxipay_payer_phone', e.target.value.trim()) } catch {}
+            }}
+            style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid rgba(15, 23, 42, 0.25)', fontSize: '14px' }}
+          />
+        </div>
         <ActionBar note={<><SimulatedTag /> <span className="muted">{fmt(t.review.handoff, { wallet: wallet.label })}</span></>}>
           <Button block arrow onClick={proceed} disabled={!q || expired}>{fmt(t.review.continueTo, { wallet: wallet.label })}</Button>
         </ActionBar>
