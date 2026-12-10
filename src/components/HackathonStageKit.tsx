@@ -215,7 +215,8 @@ function syncDriverToNativeStore(acc: DriverAccount) {
       route: 'JIT ↔ Merkato',
       walletAddress: acc.walletPointer,
       example: false,
-    });
+      ...(acc.pin ? { pin: acc.pin } : {}),
+    } as any);
     selectDriver(acc.code.toLowerCase());
   } catch {
     // Fallback if driver already exists in native store
@@ -266,6 +267,37 @@ export function HackathonStageKit() {
   }, []);
 
   const [, setTick] = useState(0); useEffect(() => { const unsub = subscribe(() => setTick((n) => n + 1)); return () => { unsub(); }; }, []); const store = getState();
+  useEffect(() => {
+    if (!store.registered || store.registered.length === 0) return;
+    setDrivers((prev) => {
+      const map = new Map(prev.map((d) => [d.code.toUpperCase(), d]));
+      let changed = false;
+      for (const r of store.registered) {
+        const key = r.code.toUpperCase();
+        const existing = map.get(key);
+        const remotePin = (r as any).pin;
+        if (!existing) {
+          map.set(key, {
+            code: r.code.toUpperCase(),
+            pin: remotePin || '1234',
+            name: r.name,
+            plate: r.plate,
+            walletPointer: r.walletAddress,
+            shiftBalance: 0,
+          });
+          changed = true;
+        } else if (remotePin && existing.pin !== remotePin) {
+          map.set(key, { ...existing, pin: remotePin, name: r.name, plate: r.plate, walletPointer: r.walletAddress });
+          changed = true;
+        }
+      }
+      if (!changed) return prev;
+      const merged = Array.from(map.values());
+      saveDrivers(merged);
+      return merged;
+    });
+  }, [store.registered]);
+
   const seenTxIdsRef = useRef<Set<string> | null>(null);
 
   useEffect(() => {

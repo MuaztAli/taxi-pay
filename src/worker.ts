@@ -65,9 +65,10 @@ export default {
              vehicle = excluded.vehicle,
              plate = excluded.plate,
              route = excluded.route,
-             wallet_address = excluded.wallet_address`
+             wallet_address = excluded.wallet_address,
+          pin = COALESCE(excluded.pin, drivers.pin)`
         )
-          .bind(d.id, d.code, d.name, d.phone ?? null, d.vehicle, d.plate, d.route ?? null, d.walletAddress, d.example ? 1 : 0)
+          .bind(d.id, d.code, d.name, d.phone ?? null, d.vehicle, d.plate, d.route ?? null, d.walletAddress, d.example ? 1 : 0, (d as any).pin ?? null)
           .run()
 
         return Response.json({ ok: true, driver: d }, { status: 201 })
