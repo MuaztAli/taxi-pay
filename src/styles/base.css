@@ -110,3 +110,22 @@ ol, ul { padding: 0; list-style: none; }
 body, h1, h2, h3, .hero__title, .brand__city {
   font-family: 'Lexend Deca', 'Noto Sans Ethiopic', system-ui, sans-serif !important;
 }
+
+/* Hero navbar clearance & balanced photo framing */
+.hero__inner {
+  padding-top: 144px !important;
+  padding-bottom: 52px !important;
+  gap: 22px !important;
+}
+@media (min-width: 1024px) {
+  .hero__photo {
+    width: 46vw !important;
+    top: 86px !important;
+    bottom: 24px !important;
+    height: auto !important;
+    border-radius: 24px 0 0 24px !important;
+  }
+  .hero__photo img {
+    object-position: 55% 45% !important;
+  }
+}
