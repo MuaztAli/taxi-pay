@@ -15,16 +15,10 @@
     {
       "binding": "DB",
       "database_name": "taxipay-db",
-      "database_id": "00000000-0000-0000-0000-000000000000"
+      "database_id": "55f1a661-36f9-4081-af46-c1f550dc81e5"
     }
   ],
-  "routes": [
-    {
-      "pattern": "taxipay.sahelyon.com",
-      "custom_domain": true
-    }
-  ],
-  "workers_dev": false,
+  "workers_dev": true,
   "build": {
     "command": "npm run build"
   }

@@ -53,7 +53,7 @@ const I18N: Record<Lang, {
     copied: '✓ Copied',
     grantBtn: '1. Grant Open Payments Consent (GNAP)',
     settleBtn: (amt) => `2. Settle ${amt} ETB via ILP STREAM →`,
-    voiceReady: 'DRIVER VOICE CONFIRMATION PLAYED',
+    voiceReady: 'PASSENGER VOICE CONFIRMATION PLAYED',
   },
   om: {
     scopedSession: 'Turtii Eegamaa · Daangaa Adda Baafame',
