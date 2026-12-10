@@ -22,7 +22,7 @@ export function HackathonStageKit() {
   const [driverBalance, setDriverBalance] = useState(485);
   const [ussdOpen, setUssdOpen] = useState(false);
   const [ussdStep, setUssdStep] = useState<'dial' | 'confirm' | 'done'>('dial');
-  const [ussdCode, setUssdCode] = useState('*889*0142*15#');
+  const [ussdCode, setUssdCode] = useState('*789*0142*15#');
 
   const triggerReceipt = (preset: RoutePreset) => {
     setActiveReceipt(preset);
@@ -31,7 +31,7 @@ export function HackathonStageKit() {
   };
 
   useEffect(() => {
-    // 1. Intercept clicks on any "*889# USSD" link or route preset button on the page
+    // 1. Intercept clicks on any "*789# USSD" link or route preset button on the page
     const handleClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       if (!target) return;
@@ -39,7 +39,7 @@ export function HackathonStageKit() {
       const anchor = target.closest('a, button');
       const text = (anchor?.textContent || target.textContent || '').trim();
 
-      if (text.includes('*889#')) {
+      if (text.includes('*789#')) {
         e.preventDefault();
         setUssdStep('dial');
         setUssdOpen(true);
@@ -107,7 +107,7 @@ export function HackathonStageKit() {
             boxShadow: '0 8px 24px rgba(0,0,0,0.28)',
           }}
         >
-          *889# Offline USSD
+          *789# Offline USSD
         </button>
         <button
           type="button"
@@ -325,7 +325,7 @@ export function HackathonStageKit() {
         </div>
       )}
 
-      {/* 2. Interactive *889# Offline USSD Feature-Phone Simulator */}
+      {/* 2. Interactive *789# Offline USSD Feature-Phone Simulator */}
       {ussdOpen && (
         <div
           onClick={() => setUssdOpen(false)}
@@ -357,7 +357,7 @@ export function HackathonStageKit() {
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#94a3b8', marginBottom: '12px' }}>
               <span>Ethio telecom · Offline GSM</span>
-              <span>*889# USSD</span>
+              <span>*789# USSD</span>
             </div>
 
             <div
@@ -396,7 +396,7 @@ export function HackathonStageKit() {
                       }}
                     />
                   </div>
-                  <div style={{ fontSize: '11.5px', marginTop: '10px' }}>Format: *889*DriverID*Amount#</div>
+                  <div style={{ fontSize: '11.5px', marginTop: '10px' }}>Format: *789*DriverID*Amount#</div>
                 </>
               )}
 
@@ -457,7 +457,7 @@ export function HackathonStageKit() {
                     cursor: 'pointer',
                   }}
                 >
-                  {ussdStep === 'dial' ? 'Send *889#' : '1 · Confirm'}
+                  {ussdStep === 'dial' ? 'Send *789#' : '1 · Confirm'}
                 </button>
               ) : (
                 <button

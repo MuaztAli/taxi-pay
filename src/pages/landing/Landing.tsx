@@ -53,7 +53,7 @@ function Nav() {
     ['#drivers', t.nav.drivers],
     ['#protocol', t.nav.protocol],
     ['#safety', t.nav.safety],
-    ['#/ussd', '*889# USSD'],
+    ['#/ussd', '*789# USSD'],
   ] as const
   return (
     <>

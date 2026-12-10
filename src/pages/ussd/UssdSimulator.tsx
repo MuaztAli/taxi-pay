@@ -10,7 +10,7 @@ export function UssdSimulator() {
   const { registered } = useAppState()
   const drivers = [...registered, ...EXAMPLE_DRIVERS]
   const [step, setStep] = useState<Step>('dial')
-  const [dialInput, setDialInput] = useState('*889#')
+  const [dialInput, setDialInput] = useState('*789#')
   const [codeInput, setCodeInput] = useState(drivers[0]?.code ?? '1024')
   const [amountBirr, setAmountBirr] = useState('15')
   const [pinInput, setPinInput] = useState('')
@@ -32,8 +32,8 @@ export function UssdSimulator() {
   const handleSend = () => {
     setError('')
     if (step === 'dial') {
-      if (!dialInput.startsWith('*889') || !dialInput.endsWith('#')) {
-        setError('MMI error: Dial *889# to launch TaxiPay USSD.')
+      if (!dialInput.startsWith('*789') || !dialInput.endsWith('#')) {
+        setError('MMI error: Dial *789# to launch TaxiPay USSD.')
         return
       }
       setStep('code')
@@ -76,7 +76,7 @@ export function UssdSimulator() {
         receiveMinor: minor,
         feeMinor: 0,
         debitMinor: minor,
-        senderWallet: 'USSD *889# (Feature Phone)',
+        senderWallet: 'USSD *789# (Feature Phone)',
         status: 'completed',
         createdAt: Date.now(),
         simulated: true,
@@ -88,7 +88,7 @@ export function UssdSimulator() {
   }
 
   const resetSession = () => {
-    setDialInput('*889#')
+    setDialInput('*789#')
     setPinInput('')
     setError('')
     setSubmittedKey(null)
@@ -109,7 +109,7 @@ export function UssdSimulator() {
       <div style={{ width: '100%', maxWidth: 320, background: '#1e293b', borderRadius: 28, padding: 18, border: '2px solid #334155', boxShadow: '0 20px 40px rgba(0,0,0,0.45)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: '#94a3b8', marginBottom: 8 }}>
           <span>ethio telecom ▐▐▐</span>
-          <span>USSD *889#</span>
+          <span>USSD *789#</span>
           <span>🔋 94%</span>
         </div>
 
@@ -125,7 +125,7 @@ export function UssdSimulator() {
 
           {step === 'code' && (
             <div>
-              <div style={{ fontWeight: 700, marginBottom: 4 }}>TaxiPay Jimma (*889#)</div>
+              <div style={{ fontWeight: 700, marginBottom: 4 }}>TaxiPay Jimma (*789#)</div>
               <div>Enter Driver 4-Digit Sticker Code:</div>
               <div style={{ marginTop: 8, padding: '4px 8px', background: '#ecfccb', border: '1px solid #4d7c0f', fontSize: 15, fontWeight: 700 }}>{codeInput || '_'}</div>
               <div style={{ fontSize: 11, marginTop: 6 }}>Available: {drivers.slice(0, 3).map((d) => `${d.code} (${d.name.split(' ')[0]})`).join(', ')}</div>

@@ -43,7 +43,7 @@ function Routes() {
 const TITLES: [RegExp, string][] = [
   [/^\/pay/, 'Pay a fare · TaxiPay'],
   [/^\/driver/, 'Driver · TaxiPay'],
-  [/^\/ussd/, 'USSD *889# · TaxiPay'],
+  [/^\/ussd/, 'USSD *789# · TaxiPay'],
   [/^\/design/, 'Design system · TaxiPay'],
 ]
 
