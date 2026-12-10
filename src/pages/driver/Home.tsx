@@ -71,6 +71,39 @@ function Dashboard() {
       if (n) {
         toast(`${t.driver.newPayment} · ${formatEtb(n.receiveMinor)} · ${t.common.simulated}`, 'success')
         setFresh(n.id)
+        try {
+          const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
+          if (AudioCtx) {
+            const ctx = new AudioCtx()
+            const now = ctx.currentTime
+            ;[587.33, 880].forEach((freq, idx) => {
+              const osc = ctx.createOscillator()
+              const gain = ctx.createGain()
+              osc.type = 'sine'
+              osc.frequency.setValueAtTime(freq, now + idx * 0.14)
+              gain.gain.setValueAtTime(0.001, now + idx * 0.14)
+              gain.gain.exponentialRampToValueAtTime(0.28, now + idx * 0.14 + 0.03)
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 0.35)
+              osc.connect(gain)
+              gain.connect(ctx.destination)
+              osc.start(now + idx * 0.14)
+              osc.stop(now + idx * 0.14 + 0.36)
+            })
+          }
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel()
+            const etb = (n.receiveMinor / 100).toFixed(2)
+            const msg = lang === 'om'
+              ? `Kaffaltiin birrii ${etb} ${driver.name}f gaheera.`
+              : lang === 'am'
+                ? `ለ${driver.name} የ${etb} ብር ክፍያ ደርሷል።`
+                : `Payment received: ${etb} birr for ${driver.name}.`
+            const utter = new SpeechSynthesisUtterance(msg)
+            utter.lang = lang === 'am' ? 'am-ET' : lang === 'om' ? 'om-ET' : 'en-US'
+            utter.rate = 0.98
+            window.speechSynthesis.speak(utter)
+          }
+        } catch {}
       }
     }
     seen.current = new Set(done.map((x) => x.id))
