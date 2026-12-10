@@ -36,8 +36,8 @@
   --simulated: #4a3aa8; --simulated-wash: #efedfb;
 
   /* ── Type ─────────────────────────────────────────────────── */
-  --font-display: 'Instrument Serif', 'Noto Serif Ethiopic', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Inter Variable', 'Noto Sans Ethiopic', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Noto Serif Ethiopic', 'Lexend Deca', Georgia, sans-serif;
+  --font-sans: 'Noto Sans Ethiopic', 'Lexend Deca', system-ui, sans-serif;
   --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
   --display-tracking: -0.02em;
