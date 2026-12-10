@@ -250,6 +250,11 @@ export function HackathonStageKit() {
   const [regPlate, setRegPlate] = useState('');
   const [regCode, setRegCode] = useState(() => generateTxCode());
   const [regWallet, setRegWallet] = useState('$ilp.interledger-test.dev/');
+  const [regPhone, setRegPhone] = useState('');
+  const [regOtpSent, setRegOtpSent] = useState('');
+  const [regOtpInput, setRegOtpInput] = useState('');
+  const [regOtpVerified, setRegOtpVerified] = useState(false);
+  const [regOtpSending, setRegOtpSending] = useState(false);
   const [regPin, setRegPin] = useState('');
   const [regConfirmPin, setRegConfirmPin] = useState('');
   const [regError, setRegError] = useState('');
@@ -431,6 +436,10 @@ export function HackathonStageKit() {
   const handleCreateDriverAccount = (e: React.FormEvent) => {
     e.preventDefault();
     const cleanCode = regCode.trim().toUpperCase();
+    if (!regPhone.trim() || !regOtpVerified) {
+      setRegError('Verify your driver phone number with the SMS OTP first.');
+      return;
+    }
     const cleanPin = regPin.trim();
     const cleanConfirmPin = regConfirmPin.trim();
     const cleanName = regName.trim();
@@ -886,7 +895,109 @@ export function HackathonStageKit() {
                 />
               </div>
 
-              {regError && (
+              <div style={{ marginBottom: '12px' }}>
+              <label style={{ display: 'block', fontSize: '11px', color: '#cbd5e1', marginBottom: '4px' }}>
+                Driver Phone Number (for SMS OTP & Fare Receipts)
+              </label>
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <input
+                  type="tel"
+                  value={regPhone}
+                  disabled={regOtpVerified}
+                  onChange={(e) => setRegPhone(e.target.value)}
+                  placeholder="+251923632598"
+                  style={{
+                    flex: 1,
+                    padding: '9px 11px',
+                    borderRadius: '9px',
+                    border: regOtpVerified ? '1px solid #22c55e' : '1px solid #475569',
+                    background: '#1e293b',
+                    color: '#fff',
+                    fontSize: '13px',
+                  }}
+                />
+                <button
+                  type="button"
+                  disabled={regOtpSending || regOtpVerified || !regPhone.trim()}
+                  onClick={async () => {
+                    const code = String(Math.floor(100000 + Math.random() * 900000));
+                    setRegOtpSending(true);
+                    setRegError('');
+                    try {
+                      await fetch('/api/driver-otp', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ phone: regPhone.trim(), code }),
+                      });
+                      setRegOtpSent(code);
+                    } catch {
+                      setRegError('Could not queue SMS OTP');
+                    } finally {
+                      setRegOtpSending(false);
+                    }
+                  }}
+                  style={{
+                    padding: '9px 12px',
+                    borderRadius: '9px',
+                    border: 'none',
+                    background: regOtpVerified ? '#16a34a' : '#0284c7',
+                    color: '#fff',
+                    fontWeight: 700,
+                    fontSize: '12px',
+                    cursor: 'pointer',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {regOtpVerified ? '✓ Verified' : regOtpSending ? 'Sending...' : regOtpSent ? 'Resend OTP' : 'Send SMS OTP'}
+                </button>
+              </div>
+              {regOtpSent && !regOtpVerified && (
+                <div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
+                  <input
+                    type="text"
+                    maxLength={6}
+                    value={regOtpInput}
+                    onChange={(e) => setRegOtpInput(e.target.value.replace(/\D/g, ''))}
+                    placeholder="Enter 6-digit SMS OTP"
+                    style={{
+                      flex: 1,
+                      padding: '8px 11px',
+                      borderRadius: '9px',
+                      border: '1px solid #38bdf8',
+                      background: '#0f172a',
+                      color: '#fff',
+                      fontSize: '13px',
+                      letterSpacing: '0.15em',
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (regOtpInput === regOtpSent) {
+                        setRegOtpVerified(true);
+                        setRegError('');
+                      } else {
+                        setRegError('Invalid OTP code. Check your SMS and try again.');
+                      }
+                    }}
+                    style={{
+                      padding: '8px 14px',
+                      borderRadius: '9px',
+                      border: 'none',
+                      background: '#22c55e',
+                      color: '#052e16',
+                      fontWeight: 800,
+                      fontSize: '12px',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Verify OTP
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {regError && (
                 <div style={{ color: '#f87171', fontSize: '12px', marginBottom: '10px', fontWeight: 600 }}>
                   {regError}
                 </div>
