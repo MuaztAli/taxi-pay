@@ -1491,4 +1491,18 @@ export function HackathonStageKit() {
       )}
     </>
   );
-}
+}<div style={{ margin: '10px 0', textAlign: 'left' }}>
+              <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#334155', marginBottom: '4px' }}>
+                Passenger Phone (optional SMS receipt)
+              </label>
+              <input
+                type="tel"
+                placeholder="+251923632598"
+                defaultValue={typeof window !== 'undefined' ? (localStorage.getItem('taxipay_payer_phone') || '') : ''}
+                onChange={(e) => {
+                  try { localStorage.setItem('taxipay_payer_phone', e.target.value.trim()) } catch {}
+                }}
+                style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+              />
+            </div>
+            
