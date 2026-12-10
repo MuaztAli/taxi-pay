@@ -3,6 +3,7 @@
 export type VehicleType = 'minibus' | 'bajaj'
 
 export type Driver = {
+  pin?: string;
   id: string            // short taxi code, e.g. "taxi-0142"
   code: string          // what a passenger can type: "TX-0142"
   name: string

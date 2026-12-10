@@ -17,6 +17,7 @@ function mapDriverRow(r: Record<string, unknown>): Driver {
     route: r.route ? String(r.route) : undefined,
     walletAddress: String(r.wallet_address),
     example: Boolean(r.example),
+    pin: r.pin ? String(r.pin) : undefined,
   }
 }
 
