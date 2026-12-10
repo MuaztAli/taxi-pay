@@ -404,3 +404,39 @@
 .closing__shade {
   background: linear-gradient(to right, rgba(4, 14, 34, 0.84) 0%, rgba(4, 14, 34, 0.45) 55%, rgba(4, 14, 34, 0.25) 100%) !important;
 }
+
+/* Show full uncropped 16:9 Any Wallet cabin scene on mobile screens */
+@media (max-width: 1023px) {
+  .closing {
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: auto !important;
+    padding: 28px 0 40px !important;
+  }
+  .closing picture {
+    position: relative !important;
+    inset: auto !important;
+    width: calc(100% - 2 * var(--gutter, 20px)) !important;
+    aspect-ratio: 16 / 9 !important;
+    height: auto !important;
+    margin: 0 auto 20px !important;
+    border-radius: 18px !important;
+    overflow: hidden !important;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35) !important;
+  }
+  .closing img {
+    position: relative !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+    object-position: center center !important;
+    background: #07142b !important;
+  }
+  .closing__shade {
+    display: none !important;
+  }
+  .closing__inner {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+}
