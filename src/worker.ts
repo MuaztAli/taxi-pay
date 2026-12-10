@@ -76,7 +76,7 @@ export default {
       }
 
       if (url.pathname === '/api/transactions' && request.method === 'POST') {
-        const tx = (await request.json()) as Transaction
+        const tx = (await request.json()) as Transaction & { payerPhone?: string }
         await env.DB.prepare(
           `INSERT INTO transactions (
              id, ref, driver_id, driver_name, plate,
@@ -104,7 +104,78 @@ export default {
           )
           .run()
 
+        await env.DB.prepare(`CREATE TABLE IF NOT EXISTS sms_outbox (
+          id TEXT PRIMARY KEY,
+          tx_id TEXT NOT NULL,
+          recipient_role TEXT NOT NULL,
+          phone TEXT NOT NULL,
+          body TEXT NOT NULL,
+          status TEXT NOT NULL DEFAULT 'pending',
+          created_at INTEGER NOT NULL
+        )`).run()
+
+        if (tx.status === 'completed' && !tx.example) {
+          const etb = (tx.receiveMinor / 100).toFixed(2)
+          const nowTs = Date.now()
+          const drvRow = await env.DB.prepare('SELECT phone, code FROM drivers WHERE id = ?')
+            .bind(tx.driverId)
+            .first<{ phone?: string; code?: string }>()
+          const drvPhone = (drvRow?.phone || '').trim()
+          const drvCode = drvRow?.code || tx.driverId.toUpperCase()
+          if (drvPhone && drvPhone !== '+251900000000') {
+            await env.DB.prepare(
+              'INSERT OR IGNORE INTO sms_outbox (id, tx_id, recipient_role, phone, body, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
+            ).bind(
+              `${tx.id}-driver`,
+              tx.id,
+              'driver',
+              drvPhone,
+              `TaxiPay: Payment received ${etb} ETB for ${tx.driverName} (${drvCode}). Ref: ${tx.ref}`,
+              'pending',
+              nowTs
+            ).run()
+          }
+          const paxPhone = (tx.payerPhone || '').trim()
+          if (paxPhone) {
+            await env.DB.prepare(
+              'INSERT OR IGNORE INTO sms_outbox (id, tx_id, recipient_role, phone, body, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
+            ).bind(
+              `${tx.id}-passenger`,
+              tx.id,
+              'passenger',
+              paxPhone,
+              `TaxiPay: Payment sent ${etb} ETB to ${tx.driverName} (${tx.plate}). Ref: ${tx.ref}`,
+              'pending',
+              nowTs
+            ).run()
+          }
+        }
+
         return Response.json({ ok: true, transaction: tx }, { status: 201 })
+      }
+
+      if (url.pathname === '/api/sms-outbox' && request.method === 'GET') {
+        await env.DB.prepare(`CREATE TABLE IF NOT EXISTS sms_outbox (
+          id TEXT PRIMARY KEY,
+          tx_id TEXT NOT NULL,
+          recipient_role TEXT NOT NULL,
+          phone TEXT NOT NULL,
+          body TEXT NOT NULL,
+          status TEXT NOT NULL DEFAULT 'pending',
+          created_at INTEGER NOT NULL
+        )`).run()
+        const { results } = await env.DB.prepare(
+          "SELECT id, tx_id, recipient_role, phone, body, created_at FROM sms_outbox WHERE status = 'pending' ORDER BY created_at ASC LIMIT 20"
+        ).all()
+        return Response.json({ ok: true, messages: results || [] })
+      }
+
+      if (url.pathname === '/api/sms-outbox/ack' && request.method === 'POST') {
+        const body = (await request.json()) as { id?: string }
+        if (body.id) {
+          await env.DB.prepare("UPDATE sms_outbox SET status = 'sent' WHERE id = ?").bind(body.id).run()
+        }
+        return Response.json({ ok: true })
       }
 
       return env.ASSETS.fetch(request)

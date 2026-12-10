@@ -149,7 +149,7 @@ export async function flushOutbox() {
       const res = await fetch("/api/transactions", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Idempotency-Key": tx.id },
-        body: JSON.stringify(tx),
+        body: JSON.stringify({ ...tx, payerPhone: (typeof localStorage !== 'undefined' ? localStorage.getItem('taxipay_payer_phone') || '' : '') }),
       })
       if (!res.ok) remaining.push(tx)
     } catch {
@@ -188,7 +188,7 @@ export function upsertTransaction(tx: Transaction) {
     void fetch("/api/transactions", {
       method: "POST",
       headers: { "Content-Type": "application/json", "Idempotency-Key": tx.id },
-      body: JSON.stringify(tx),
+      body: JSON.stringify({ ...tx, payerPhone: (typeof localStorage !== 'undefined' ? localStorage.getItem('taxipay_payer_phone') || '' : '') }),
     }).catch(() => {
       const q = getOutbox()
       saveOutbox([tx, ...q.filter((item) => item.id !== tx.id)])
