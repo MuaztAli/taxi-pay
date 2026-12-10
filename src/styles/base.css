@@ -287,3 +287,60 @@ header a, .topbar a, .nav a,
 header button, .topbar button, .nav button {
   color: #f8fafc !important;
 }
+
+
+/* === TAXIPAY INTERACTIVE STATES (0x03) === */
+
+/* 1. Interactive :hover, :active, and Accessible :focus-visible States Across All Pages */
+button,
+a[href],
+input,
+select,
+textarea,
+[role="button"] {
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+button:hover:not(:disabled),
+a[href]:hover,
+[role="button"]:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+button:active:not(:disabled),
+a[href]:active,
+[role="button"]:active {
+  transform: translateY(0);
+}
+
+button:focus-visible,
+a[href]:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[role="button"]:focus-visible {
+  outline: 3px solid #38bdf8;
+  outline-offset: 2px;
+}
+
+/* 2. Structural Pseudo-classes (:first-child & :nth-child) Across Tables */
+table tbody tr:nth-child(even) {
+  background-color: rgba(148, 163, 184, 0.08);
+}
+
+table tbody tr:first-child {
+  font-weight: 600;
+}
+
+/* 3. Decorative ::after Indicators for Primary Submit Buttons & Required Labels */
+button[type="submit"]::after {
+  content: " \2192";
+  font-weight: 700;
+}
+
+label.required::after {
+  content: " *";
+  color: #ef4444;
+  font-weight: 700;
+}
