@@ -440,3 +440,32 @@
     padding-bottom: 0 !important;
   }
 }
+
+
+/* === HIGH-CONTRAST STICKY NAV BAR === */
+.landing-nav,
+.hero-nav,
+nav[aria-label] {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(15, 23, 42, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.landing-nav a,
+.hero-nav a,
+nav[aria-label] a {
+  color: #f8fafc !important;
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.landing-nav a:hover,
+.hero-nav a:hover,
+nav[aria-label] a:hover {
+  background: #0284c7;
+  color: #ffffff !important;
+  border-color: #38bdf8;
+}
