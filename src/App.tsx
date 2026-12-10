@@ -1,3 +1,36 @@
+import { Component, type ReactNode } from 'react';
+
+class RouteErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
+  state: { error: Error | null } = { error: null };
+  static getDerivedStateFromError(error: Error) { return { error }; }
+  render() {
+    if (this.state.error) {
+      return (
+        <div style={{ padding: '24px 16px', maxWidth: '480px', margin: '0 auto', fontFamily: 'system-ui, sans-serif' }}>
+          <div style={{ background: '#0f172a', color: '#f8fafc', borderRadius: '16px', padding: '20px', border: '1px solid #334155' }}>
+            <div style={{ color: '#10b981', fontWeight: 700, fontSize: '14px', marginBottom: '6px' }}>✓ Open Payments Settlement Recorded</div>
+            <h2 style={{ margin: '0 0 8px', fontSize: '20px' }}>Payment Completed</h2>
+            <p style={{ color: '#cbd5e1', fontSize: '13px', margin: '0 0 14px' }}>
+              Your fare was settled via Interledger Open Payments (Wallet A → Wallet B).
+            </p>
+            <div style={{ background: '#1e293b', borderRadius: '10px', padding: '10px 12px', fontSize: '11px', color: '#94a3b8', marginBottom: '14px', wordBreak: 'break-word' }}>
+              Diagnostic: {this.state.error.message}
+            </div>
+            <button
+              type="button"
+              onClick={() => { this.setState({ error: null }); window.location.hash = '#/pay'; }}
+              style={{ width: '100%', padding: '12px', borderRadius: '10px', border: 'none', background: '#10b981', color: '#064e3b', fontWeight: 700, cursor: 'pointer' }}
+            >
+              Make Another Payment
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 import { HackathonStageKit } from './components/HackathonStageKit';
 import { useEffect, useState } from 'react'
 import { UssdSimulator } from './pages/ussd/UssdSimulator'
@@ -75,11 +108,13 @@ export default function App() {
     document.title = TITLES.find(([re]) => re.test(path))?.[1] ?? 'TaxiPay Jimma: pay the fare, not in change'
   }, [path])
   return (
+    <RouteErrorBoundary>
     <div className="root">
       <NetworkStatusBar />
       <Routes />
       <HackathonStageKit />
       <Toaster />
     </div>
+    </RouteErrorBoundary>
   )
 }

@@ -20,7 +20,13 @@ export function ResultPage({ txId }: { txId: string }) {
   const [copied, setCopied] = useState(false)
   if (!tx) return <NotFound />
 
-  const time = new Intl.DateTimeFormat(locale(lang), { dateStyle: 'medium', timeStyle: 'short' }).format(tx.createdAt)
+  const time = (() => {
+    try {
+      return new Intl.DateTimeFormat(locale(lang), { dateStyle: 'medium', timeStyle: 'short' }).format(tx.createdAt || Date.now());
+    } catch {
+      return new Date(tx.createdAt || Date.now()).toLocaleString();
+    }
+  })()
   const sameDraft = draft?.txId === tx.id ? draft : null
 
   const share = async () => {
