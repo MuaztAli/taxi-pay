@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { registerDriver, selectDriver, signOut } from '../lib/store';
 
 type Lang = 'en' | 'om' | 'am';
 
@@ -202,6 +203,26 @@ function speakConfirmation(amount: number, driverCode: string) {
   }
 }
 
+function syncDriverToNativeStore(acc: DriverAccount) {
+  try {
+    registerDriver({
+      id: acc.code.toLowerCase(),
+      code: acc.code,
+      name: acc.name,
+      phone: '+251900000000',
+      vehicle: 'bajaj',
+      plate: acc.plate,
+      route: 'JIT ↔ Merkato',
+      walletAddress: acc.walletPointer,
+      example: false,
+    });
+    selectDriver(acc.code.toLowerCase());
+  } catch {
+    // Fallback if driver already exists in native store
+    try { selectDriver(acc.code.toLowerCase()); } catch {}
+  }
+}
+
 function generateTxCode() {
   const num = Math.floor(1000 + Math.random() * 9000);
   return `TX-${num}`;
@@ -316,6 +337,7 @@ export function HackathonStageKit() {
     setLoginError('');
     setLoginCode('');
     setLoginPin('');
+    syncDriverToNativeStore(match);
     updateSession(match.code);
   };
 
@@ -368,6 +390,7 @@ export function HackathonStageKit() {
     setRegConfirmPin('');
     setRegCode(generateTxCode());
     setAuthMode('login');
+    syncDriverToNativeStore(newAccount);
     updateSession(newAccount.code);
   };
 
@@ -415,6 +438,7 @@ export function HackathonStageKit() {
         setLoginCode('');
         setLoginPin('');
         setAuthMode('login');
+        try { signOut(); } catch {}
         updateSession(null);
         return;
       }
@@ -425,6 +449,7 @@ export function HackathonStageKit() {
         e.stopPropagation();
         setRegCode(generateTxCode());
         setAuthMode('register');
+        try { signOut(); } catch {}
         updateSession(null);
         return;
       }
