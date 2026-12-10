@@ -167,7 +167,7 @@ function Dashboard() {
             </dl>
             <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center", marginTop: "12px" }}>
             <span style={{ fontSize: "12px", opacity: 0.75 }}>{t.nav.drivers}:</span>
-            {state.registered.map((d) => (
+            {state.registered.filter((d) => d.id === driver.id).map((d) => (
               <button
                 key={d.id}
                 type="button"
