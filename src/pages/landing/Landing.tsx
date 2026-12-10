@@ -661,7 +661,7 @@ function Footer() {
             {t.footer.photos}</p>
           <p>
             {t.footer.photo3}{' '}
-            <a className="text-link" href="https://commons.wikimedia.org/wiki/File:Taxi_Addis_Abeba.JPG" target="_blank" rel="noreferrer">3</a>{' · '}
+            <a className="text-link" href="https://commons.wikimedia.org/wiki/File:Taxi_Addis_Abeba.JPG" target="_blank" rel="noreferrer">1</a>{' · '}
             <a className="text-link" href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">CC BY-SA 3.0</a>
           </p>
         </div>
