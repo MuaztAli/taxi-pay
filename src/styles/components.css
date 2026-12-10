@@ -1,7 +1,7 @@
 /* ── Logo ─────────────────────────────────────────────────── */
 .logo { display: inline-flex; align-items: center; gap: calc(var(--logo-size) * 0.32); line-height: 1; }
 .logo__word { font-family: 'Inter Variable', var(--font-sans); font-weight: 640; font-size: calc(var(--logo-size) * 0.6); letter-spacing: -0.035em; display: inline-flex; align-items: baseline; gap: 0.35em; }
-.logo__place { font-family: 'Instrument Serif', var(--font-display); font-style: italic; font-weight: 400; letter-spacing: 0; font-size: 1.08em; opacity: 0.72; }
+.logo__place { font-family: 'Lexend Deca', var(--font-display); font-style: normal; font-weight: 400; letter-spacing: 0; font-size: 1.08em; opacity: 0.72; }
 .logo--light { color: #fff; }
 
 /* ── Buttons ─────────────────────────────────────────────── */

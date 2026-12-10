@@ -36,7 +36,7 @@
   --simulated: #4a3aa8; --simulated-wash: #efedfb;
 
   /* ── Type ─────────────────────────────────────────────────── */
-  --font-display: 'Noto Serif Ethiopic', 'Lexend Deca', Georgia, sans-serif;
+  --font-display: 'Noto Sans Ethiopic', 'Lexend Deca', Georgia, sans-serif;
   --font-sans: 'Noto Sans Ethiopic', 'Lexend Deca', system-ui, sans-serif;
   --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
@@ -85,13 +85,13 @@
  * Mobile-first: base styles are the phone design; queries add room. */
 
 /* ── Ethiopic typography ─────────────────────────────────────────
- * Instrument Serif has no Ethiopic glyphs. In Amharic the display face
- * becomes Noto Serif Ethiopic, which needs no negative tracking, a looser
+ * Lexend Deca has no Ethiopic glyphs. In Amharic the display face
+ * becomes Noto Sans Ethiopic, which needs no negative tracking, a looser
  * leading and a slightly smaller size (its glyphs sit larger on the body).
  * Ethiopic has no true italic: emphasis switches to colour instead of a
  * synthesised slant. */
 :root:lang(am) {
-  --font-display: 'Noto Serif Ethiopic', 'Lexend Deca', Georgia, sans-serif;
+  --font-display: 'Noto Sans Ethiopic', 'Lexend Deca', Georgia, sans-serif;
   --font-sans: 'Noto Sans Ethiopic', 'Lexend Deca', system-ui, sans-serif;
   --display-tracking: 0;
   --display-leading: 1.18;

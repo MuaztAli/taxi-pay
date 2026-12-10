@@ -20,9 +20,9 @@ const COLORS: { group: string; items: [string, string, string][] }[] = [
 ]
 
 const TYPE = [
-  ['Hero', 'display t-hero', 'Pay the fare.', 'Instrument Serif 400 · 54→136px · leading 0.94 · tracking −2%'],
-  ['Display 1', 'display t-d1', 'One sticker. Every wallet.', 'Instrument Serif · 42→80px'],
-  ['Display 2', 'display t-d2', 'A fifteen-birr ride', 'Instrument Serif · 34→58px'],
+  ['Hero', 'display t-hero', 'Pay the fare.', 'Lexend Deca 400 · 54→136px · leading 0.94 · tracking −2%'],
+  ['Display 1', 'display t-d1', 'One sticker. Every wallet.', 'Lexend Deca · 42→80px'],
+  ['Display 2', 'display t-d2', 'A fifteen-birr ride', 'Lexend Deca · 34→58px'],
   ['Title', 't-title', 'Review payment', 'Inter 600 · 22px'],
   ['Lead', 't-lead', 'Scan the code in any minibus or bajaj.', 'Inter 400 · 18px / 1.6'],
   ['Body', '', 'Passengers see your name and plate before they pay.', 'Inter 400 · 16px / 1.55'],
@@ -89,7 +89,7 @@ export function DesignSystem() {
             ))}
           </ul>
           <div className="ds-scripts">
-            <div lang="am"><p className="display t-d2">ታሪፉን ይክፈሉ፣ ያለ ዝርዝር ገንዘብ።</p><p className="t-caption muted">Amharic: Noto Serif Ethiopic for display, Noto Sans Ethiopic for text. Leading 1.18, no negative tracking, no italic (emphasis uses colour).</p></div>
+            <div lang="am"><p className="display t-d2">ታሪፉን ይክፈሉ፣ ያለ ዝርዝር ገንዘብ።</p><p className="t-caption muted">Amharic: Noto Sans Ethiopic for display, Noto Sans Ethiopic for text. Leading 1.18, no negative tracking, no italic (emphasis uses colour).</p></div>
             <div lang="om"><p className="display t-d2">Taarifa kaffali, <em>jijjiirraa malee.</em></p><p className="t-caption muted">Afaan Oromoo: Latin script, display sizes step down about 12% for long compounds.</p></div>
           </div>
         </DsSection>

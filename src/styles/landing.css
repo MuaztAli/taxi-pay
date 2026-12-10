@@ -271,7 +271,7 @@
 .duo__earn { display: flex; flex-direction: column; gap: 4px; padding-bottom: 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.14); }
 .duo__earn-label { font-size: 13.5px; color: var(--on-dark-muted); }
 .duo__earn-value { font-family: var(--font-display); font-size: 52px; line-height: 1; letter-spacing: -0.02em; display: flex; align-items: baseline; gap: 8px; }
-:lang(am) .duo__earn-value { font-family: 'Instrument Serif', Georgia, serif; }
+:lang(am) .duo__earn-value { font-family: 'Lexend Deca', Georgia, serif; }
 .duo__earn-value small { font-family: var(--font-sans); font-size: 14px; font-weight: 600; letter-spacing: 0; color: var(--on-dark-muted); }
 .duo__log { display: flex; flex-direction: column; gap: 8px; flex: 1; }
 .duo__empty { font-size: 14px; color: var(--on-dark-muted); padding: 12px 0; }

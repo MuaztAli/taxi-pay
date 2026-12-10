@@ -89,7 +89,7 @@
   font-family: var(--font-display); font-size: 64px; line-height: 1; letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
-:lang(am) .fare__input input { font-family: 'Instrument Serif', Georgia, serif; }
+:lang(am) .fare__input input { font-family: 'Lexend Deca', Georgia, serif; }
 .fare__input input:focus-visible { outline: none; }
 .fare__input input::placeholder { color: #b6bcc6; }
 .fare__desc { font-size: 13.5px; color: var(--muted); }
@@ -106,7 +106,7 @@
 /* ── Amount ──────────────────────────────────────────────── */
 .amount { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
 .amount__value { font-family: var(--font-display); font-size: 72px; line-height: 1; letter-spacing: -0.025em; display: inline-flex; align-items: baseline; gap: 10px; }
-:lang(am) .amount__value { font-family: 'Instrument Serif', Georgia, serif; }
+:lang(am) .amount__value { font-family: 'Lexend Deca', Georgia, serif; }
 .amount__cur { font-family: var(--font-sans); font-size: 18px; font-weight: 600; letter-spacing: 0; color: var(--muted); }
 .amount--m .amount__value { font-size: 52px; }
 .amount__caption { font-size: 14px; color: var(--muted); }
@@ -295,7 +295,7 @@
 .earn .sim-tag { color: #d6d0ff; background: rgba(120, 104, 230, 0.18); }
 .earn__label { font-size: 14px; font-weight: 550; color: var(--on-dark-muted); }
 .earn__value { font-family: var(--font-display); font-size: 64px; line-height: 1; letter-spacing: -0.025em; display: flex; align-items: baseline; gap: 10px; }
-:lang(am) .earn__value { font-family: 'Instrument Serif', Georgia, serif; }
+:lang(am) .earn__value { font-family: 'Lexend Deca', Georgia, serif; }
 .earn__cur { font-family: var(--font-sans); font-size: 16px; font-weight: 600; letter-spacing: 0; color: var(--on-dark-muted); }
 .earn__trips { font-size: 14px; color: var(--on-dark-muted); }
 .earn__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; margin-bottom: 6px; }
@@ -371,9 +371,9 @@
 .sticker__head { align-self: stretch; display: flex; align-items: center; justify-content: space-between; }
 .sticker__brand { display: inline-flex; align-items: center; gap: 2.4cqw; font-weight: 640; letter-spacing: -0.035em; font-size: 6.4cqw; }
 .sticker__brand svg { width: 8cqw; height: 8cqw; }
-.sticker__place { font-family: 'Instrument Serif', serif; font-style: italic; font-size: 6cqw; color: var(--muted); }
+.sticker__place { font-family: 'Lexend Deca', serif; font-style: normal; font-size: 6cqw; color: var(--muted); }
 .sticker__livery { align-self: stretch; height: 2.4cqw; margin: 4cqw -7cqw 4.5cqw; background: linear-gradient(90deg, var(--ink) 0 8%, var(--livery) 8% 100%); }
-.sticker__scan { font-family: 'Instrument Serif', serif; font-size: 10cqw; line-height: 1; letter-spacing: -0.02em; text-align: center; }
+.sticker__scan { font-family: 'Lexend Deca', serif; font-size: 10cqw; line-height: 1; letter-spacing: -0.02em; text-align: center; }
 .sticker__scan-alt { font-size: 3.6cqw; line-height: 1.35; color: var(--muted); text-align: center; font-weight: 500; }
 .sticker__scan-alt[lang='om'] { margin-top: 2cqw; }
 .sticker__scan-alt[lang='am'] { font-family: 'Noto Sans Ethiopic', var(--font-sans); }
