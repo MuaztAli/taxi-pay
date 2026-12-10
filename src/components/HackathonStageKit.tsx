@@ -257,7 +257,34 @@ export function HackathonStageKit() {
   // Open Payments Interactive Consent & Copyable Wallet State
   const [activePreset, setActivePreset] = useState<RoutePreset | null>(null);
   const [consentGranted, setConsentGranted] = useState(false);
-  const [settled, setSettled] = useState(false);
+  const [settled, setSettled] = useState(false)
+
+  useEffect(() => {
+    if (!settled || !activePreset) return
+    try {
+      const pPhone = localStorage.getItem('taxipay_payer_phone') || ''
+      fetch('/api/transactions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: 'tx-' + Date.now(),
+          ref: 'TXP-JM-' + Math.floor(10000 + Math.random() * 90000),
+          driverId: 'tx-3435',
+          driverName: 'Muaz Tahir',
+          plate: 'OR-3-A4812',
+          receiveMinor: Math.round((activePreset.fareEtb || 15) * 100),
+          feeMinor: 0,
+          debitMinor: Math.round((activePreset.fareEtb || 15) * 100),
+          senderWallet: 'Wallet A',
+          status: 'completed',
+          createdAt: Date.now(),
+          simulated: true,
+          example: false,
+          payerPhone: pPhone,
+        }),
+      }).catch(() => {})
+    } catch {}
+  }, [settled]);
   useEffect(() => {
     syncFromBackend().catch(() => {});
     const timer = setInterval(() => {
@@ -1287,7 +1314,22 @@ export function HackathonStageKit() {
 
             <div style={{ display: 'flex', gap: '10px' }}>
               {!settled ? (
-                <button
+                <>
+            <div style={{ margin: '10px 0', textAlign: 'left', width: '100%' }}>
+              <label style={{ display: 'block', fontSize: '11px', fontWeight: 700, color: '#334155', marginBottom: '4px' }}>
+                Passenger Phone (optional SMS receipt)
+              </label>
+              <input
+                type="tel"
+                placeholder="+251923632598"
+                defaultValue={typeof window !== 'undefined' ? (localStorage.getItem('taxipay_payer_phone') || '') : ''}
+                onChange={(e) => {
+                  try { localStorage.setItem('taxipay_payer_phone', e.target.value.trim()) } catch {}
+                }}
+                style={{ width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '13px', boxSizing: 'border-box' }}
+              />
+            </div>
+            <button
                   type="button"
                   onClick={handleGrantConsentAndSettle}
                   style={{
@@ -1304,6 +1346,7 @@ export function HackathonStageKit() {
                 >
                   {consentGranted ? t.settleBtn(activePreset.fareEtb) : t.grantBtn}
                 </button>
+          </>
               ) : (
                 <a
                   href="#/driver"
