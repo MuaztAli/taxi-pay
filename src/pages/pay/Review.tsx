@@ -50,7 +50,7 @@ export function ReviewPage({ driverId }: { driverId: string }) {
   const proceed = () => {
     if (!q || expired) return
     setDraft(startConsent(draft))
-    navigate(`/pay/${driver.id}/consent`)
+    navigate(`/pay/${driver.id}/consent`, { replace: true })
   }
 
   return (

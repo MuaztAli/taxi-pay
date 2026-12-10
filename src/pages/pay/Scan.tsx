@@ -29,7 +29,7 @@ export function ScanPage() {
       return false
     }
     stop()
-    navigate(`/pay/${driver.id}${parsed.fareMinor ? `?amount=${parsed.fareMinor}` : ''}`)
+    navigate(`/pay/${driver.id}${parsed.fareMinor ? `?amount=${parsed.fareMinor}` : ''}`, { replace: true })
     return true
   }
 

@@ -48,7 +48,7 @@ export function ProcessingPage({ driverId }: { driverId: string }) {
           <div className="processing__head">
             <span className={`pulse${uncertain ? ' pulse--warn' : ''}`} aria-hidden="true" />
             <h1 className="t-title">{uncertain ? t.processing.uncertainTitle : t.processing.title}</h1>
-            <AmountHero minor={draft.quote.debitAmount.value} size="m" />
+            <AmountHero minor={draft.quote?.debitAmount?.value ?? 1500} size="m" />
             <SimulatedTag size="m" />
           </div>
           {uncertain && <p className="processing__note" role="status"><Icon name="clock" size={16} />{t.processing.uncertain}</p>}
