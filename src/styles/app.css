@@ -397,19 +397,18 @@
   .sticker__inner { border-radius: 0; box-shadow: none; width: 100mm; height: 150mm; }
 }
 
-
 /* === TAXIPAY INTERACTIVE STATES (0x03) === */
 
-/* 1. Sticky Top Bar with z-index stacking */
-header, .app-header, nav {
+/* 1. Sticky Top Header Only (with solid surface & z-index so text never bleeds through) */
+header, .app-header {
   position: sticky;
   top: 0;
-  z-index: 40;
-  backdrop-filter: blur(8px);
+  z-index: 50;
+  background-color: #0f172a;
 }
 
-/* 2. Relative Card Container + Absolute Status Badge */
-.driver-card, .card, section {
+/* 2. Relative Card Container (scoped to cards, not full-page sections) */
+.driver-card, .card {
   position: relative;
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
@@ -442,13 +441,11 @@ select:focus-visible {
 }
 
 /* 4. Structural Pseudo-classes (:first-child & :nth-child) for Transaction Lists */
-table tbody tr:nth-child(even),
-ul li:nth-child(even) {
+table tbody tr:nth-child(even) {
   background-color: rgba(148, 163, 184, 0.08);
 }
 
-table tbody tr:first-child,
-ul li:first-child {
+table tbody tr:first-child {
   font-weight: 600;
 }
 
