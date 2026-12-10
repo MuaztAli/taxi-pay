@@ -344,3 +344,46 @@ label.required::after {
   color: #ef4444;
   font-weight: 700;
 }
+
+
+/* === GLOBAL STICKY BRAND & LANGUAGE BAR === */
+/* Pin the top header bar containing TaxiPay + LangSwitch across ALL pages */
+header:has(.lang-btn),
+.topbar:has(.lang-btn),
+.app-topbar:has(.lang-btn),
+div:has(> a .lang-btn),
+div:has(> div > .lang-btn) {
+  position: sticky;
+  top: 0;
+  z-index: 70;
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+/* Keep TaxiPay title, theme toggle, and EN/OM/AM language button crisp on all pages */
+header:has(.lang-btn) a,
+header:has(.lang-btn) span,
+.topbar:has(.lang-btn) a,
+.topbar:has(.lang-btn) span {
+  color: #f8fafc !important;
+}
+
+.lang-btn {
+  color: #f8fafc !important;
+  background-color: rgba(51, 65, 85, 0.75) !important;
+  border: 1px solid rgba(148, 163, 184, 0.35) !important;
+}
+
+.lang-btn:hover {
+  background-color: #2563eb !important;
+  border-color: #60a5fa !important;
+}
+
+/* Ensure language dropdown listbox sits above everything */
+[role="listbox"] {
+  z-index: 90 !important;
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(148, 163, 184, 0.35) !important;
+}
