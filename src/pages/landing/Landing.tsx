@@ -658,11 +658,7 @@ function Footer() {
         <div className="footer__legal">
           <p>{t.footer.disclaimer}</p>
           <p>
-            {t.footer.photos}{' '}
-            <a className="text-link" href="https://commons.wikimedia.org/wiki/File:Night_in_Jimma,_Ethiopia_(11394996003).jpg" target="_blank" rel="noreferrer">1</a>{' · '}
-            <a className="text-link" href="https://commons.wikimedia.org/wiki/File:Street_Lights,_Jimma_(11513225634).jpg" target="_blank" rel="noreferrer">2</a>{' · '}
-            <a className="text-link" href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noreferrer">CC BY-SA 2.0</a>
-          </p>
+            {t.footer.photos}</p>
           <p>
             {t.footer.photo3}{' '}
             <a className="text-link" href="https://commons.wikimedia.org/wiki/File:Taxi_Addis_Abeba.JPG" target="_blank" rel="noreferrer">3</a>{' · '}
