@@ -6,6 +6,33 @@ import { Link } from '../lib/router'
 import { Logo } from './Brand'
 
 /* ── Language switch ─────────────────────────────────────── */
+
+export function ThemeToggle({ tone = 'ink' }: { tone?: 'ink' | 'light' }) {
+  const [dark, setDark] = useState(() => {
+    if (typeof window === 'undefined') return false
+    const saved = localStorage.getItem('taxipay-theme')
+    return saved === 'dark'
+  })
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+    localStorage.setItem('taxipay-theme', dark ? 'dark' : 'light')
+  }, [dark])
+
+  return (
+    <button
+      type="button"
+      className={`lang-btn lang-btn--${tone}`}
+      onClick={() => setDark((d) => !d)}
+      aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+      title={dark ? 'Light mode' : 'Dark mode'}
+      style={{ paddingInline: '10px' }}
+    >
+      <Icon name={dark ? 'sun' : 'moon'} size={15} />
+    </button>
+  )
+}
+
 export function LangSwitch({ tone = 'ink' }: { tone?: 'ink' | 'light' }) {
   const lang = useLang()
   const t = useT()
@@ -27,6 +54,8 @@ export function LangMenu({ tone = 'ink' }: { tone?: 'ink' | 'light' }) {
   const [open, setOpen] = useState(false)
   return (
     <>
+      <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+      <ThemeToggle tone={tone} />
       <button type="button" className={`lang-btn lang-btn--${tone}`} onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label={`${t.common.language}: ${DICTS[lang].lang[lang]}`}>
         <Icon name="globe" size={17} />
         <span lang={lang}>{DICTS[lang].meta.short}</span>
@@ -43,6 +72,7 @@ export function LangMenu({ tone = 'ink' }: { tone?: 'ink' | 'light' }) {
           ))}
         </ul>
       </Sheet>
+      </div>
     </>
   )
 }
