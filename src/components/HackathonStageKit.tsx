@@ -16,6 +16,7 @@ const I18N: Record<Lang, {
   plateLabel: string;
   walletLabel: string;
   createPinLabel: string;
+  confirmPinLabel: string;
   saveRegisterBtn: string;
   backToLoginBtn: string;
   pointerLabel: string;
@@ -41,6 +42,7 @@ const I18N: Record<Lang, {
     plateLabel: 'License Plate',
     walletLabel: 'Open Payments Wallet Address',
     createPinLabel: 'Create 4-Digit PIN',
+    confirmPinLabel: 'Confirm 4-Digit PIN',
     saveRegisterBtn: 'Create Account & Sign In →',
     backToLoginBtn: '← Back to Sign In',
     pointerLabel: 'Open Payments Wallet Pointer',
@@ -66,6 +68,7 @@ const I18N: Record<Lang, {
     plateLabel: 'Lakkoofsa Gabatee',
     walletLabel: 'Teessoo Wallet Open Payments',
     createPinLabel: 'PIN Lakkoofsa 4 Uumi',
+    confirmPinLabel: 'PIN Irra Deebi’ii Mirkaneessi',
     saveRegisterBtn: 'Galmeessiitii Seeni →',
     backToLoginBtn: '← Gara Seensaatti Deebi’i',
     pointerLabel: 'Teessoo Open Payments',
@@ -91,6 +94,7 @@ const I18N: Record<Lang, {
     plateLabel: 'የሰሌዳ ቁጥር',
     walletLabel: 'የOpen Payments አድራሻ',
     createPinLabel: 'ባለ 4-አሃዝ PIN ይፍጠሩ',
+    confirmPinLabel: 'PIN በድጋሚ ያረጋግጡ',
     saveRegisterBtn: 'መዝግብ እና ግባ →',
     backToLoginBtn: '← ወደ መግቢያ ተመለስ',
     pointerLabel: 'የOpen Payments አድራሻ',
@@ -225,6 +229,7 @@ export function HackathonStageKit() {
   const [regCode, setRegCode] = useState(() => generateTxCode());
   const [regWallet, setRegWallet] = useState('$ilp.interledger-test.dev/');
   const [regPin, setRegPin] = useState('');
+  const [regConfirmPin, setRegConfirmPin] = useState('');
   const [regError, setRegError] = useState('');
 
   // Open Payments Interactive Consent & Copyable Wallet State
@@ -318,6 +323,7 @@ export function HackathonStageKit() {
     e.preventDefault();
     const cleanCode = regCode.trim().toUpperCase();
     const cleanPin = regPin.trim();
+    const cleanConfirmPin = regConfirmPin.trim();
     const cleanName = regName.trim();
     const cleanPlate = regPlate.trim().toUpperCase();
     const cleanWallet = regWallet.trim();
@@ -328,6 +334,10 @@ export function HackathonStageKit() {
     }
     if (!/^\d{4}$/.test(cleanPin)) {
       setRegError('Please create a 4-digit numeric PIN (e.g., 4829).');
+      return;
+    }
+    if (cleanPin !== cleanConfirmPin) {
+      setRegError('PINs do not match. Please re-type the exact same 4-digit PIN.');
       return;
     }
     if (!cleanWallet.startsWith('$') && !cleanWallet.startsWith('https://')) {
@@ -355,6 +365,7 @@ export function HackathonStageKit() {
     setRegName('');
     setRegPlate('');
     setRegPin('');
+    setRegConfirmPin('');
     setRegCode(generateTxCode());
     setAuthMode('login');
     updateSession(newAccount.code);
@@ -671,27 +682,28 @@ export function HackathonStageKit() {
                 </div>
               </div>
 
+              <div style={{ marginBottom: '10px' }}>
+                <label style={{ display: 'block', fontSize: '11px', color: '#cbd5e1', marginBottom: '4px' }}>
+                  {t.vehicleCode} (Editable)
+                </label>
+                <input
+                  value={regCode}
+                  onChange={(e) => setRegCode(e.target.value)}
+                  placeholder="TX-7741"
+                  style={{
+                    width: '100%',
+                    padding: '9px 11px',
+                    borderRadius: '9px',
+                    border: '1px solid #38bdf8',
+                    background: '#1e293b',
+                    color: '#38bdf8',
+                    fontWeight: 800,
+                    fontSize: '13px',
+                  }}
+                />
+              </div>
+
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '10px' }}>
-                <div>
-                  <label style={{ display: 'block', fontSize: '11px', color: '#cbd5e1', marginBottom: '4px' }}>
-                    {t.vehicleCode} (Editable)
-                  </label>
-                  <input
-                    value={regCode}
-                    onChange={(e) => setRegCode(e.target.value)}
-                    placeholder="TX-7741"
-                    style={{
-                      width: '100%',
-                      padding: '9px 11px',
-                      borderRadius: '9px',
-                      border: '1px solid #38bdf8',
-                      background: '#1e293b',
-                      color: '#38bdf8',
-                      fontWeight: 800,
-                      fontSize: '13px',
-                    }}
-                  />
-                </div>
                 <div>
                   <label style={{ display: 'block', fontSize: '11px', color: '#cbd5e1', marginBottom: '4px' }}>
                     {t.createPinLabel}
@@ -701,12 +713,37 @@ export function HackathonStageKit() {
                     maxLength={4}
                     value={regPin}
                     onChange={(e) => setRegPin(e.target.value.replace(/\D/g, ''))}
-                    placeholder="4 digits"
+                    placeholder="••••"
+                    autoComplete="new-password"
                     style={{
                       width: '100%',
                       padding: '9px 11px',
                       borderRadius: '9px',
                       border: '1px solid #22c55e',
+                      background: '#1e293b',
+                      color: '#fff',
+                      fontWeight: 800,
+                      fontSize: '14px',
+                      letterSpacing: '0.2em',
+                    }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '11px', color: '#cbd5e1', marginBottom: '4px' }}>
+                    {t.confirmPinLabel}
+                  </label>
+                  <input
+                    type="password"
+                    maxLength={4}
+                    value={regConfirmPin}
+                    onChange={(e) => setRegConfirmPin(e.target.value.replace(/\D/g, ''))}
+                    placeholder="••••"
+                    autoComplete="new-password"
+                    style={{
+                      width: '100%',
+                      padding: '9px 11px',
+                      borderRadius: '9px',
+                      border: regConfirmPin && regPin !== regConfirmPin ? '1px solid #f87171' : '1px solid #22c55e',
                       background: '#1e293b',
                       color: '#fff',
                       fontWeight: 800,
