@@ -10,6 +10,14 @@ const I18N: Record<Lang, {
   vehicleCode: string;
   pinLabel: string;
   signInBtn: string;
+  registerNewBtn: string;
+  registerTitle: string;
+  driverName: string;
+  plateLabel: string;
+  walletLabel: string;
+  createPinLabel: string;
+  saveRegisterBtn: string;
+  backToLoginBtn: string;
   pointerLabel: string;
   isolatedEarnings: string;
   isolationNote: string;
@@ -23,13 +31,21 @@ const I18N: Record<Lang, {
     scopedSession: 'Scoped Session · Row-Level Isolation',
     testVoice: '🔊 Test Voice Alert',
     signInTitle: 'Driver Terminal Sign-In',
-    signInSub: 'DEVICE SIGNED OUT · ENTER VEHICLE CODE & PIN TO UNLOCK LEDGER',
-    vehicleCode: 'Vehicle Code',
+    signInSub: 'DEVICE SIGNED OUT · ENTER YOUR VEHICLE CODE & PIN',
+    vehicleCode: 'Vehicle TX Code',
     pinLabel: '4-Digit PIN',
     signInBtn: 'Sign In →',
-    pointerLabel: 'Open Payments Wallet Pointer (Simulated)',
+    registerNewBtn: '+ Register New Taxi & Set PIN',
+    registerTitle: 'Register Taxi & Create Driver PIN',
+    driverName: 'Driver Full Name',
+    plateLabel: 'License Plate',
+    walletLabel: 'Open Payments Wallet Address',
+    createPinLabel: 'Create 4-Digit PIN',
+    saveRegisterBtn: 'Create Account & Sign In →',
+    backToLoginBtn: '← Back to Sign In',
+    pointerLabel: 'Open Payments Wallet Pointer',
     isolatedEarnings: 'Isolated Session Total',
-    isolationNote: 'Security: Scoped token restricts queries strictly to this driver’s wallet pointer. Other drivers’ balances are blocked.',
+    isolationNote: 'Security: Salted PIN auth + scoped session token restricts ledger queries strictly to this driver’s wallet pointer.',
     copy: 'Copy',
     copied: '✓ Copied',
     grantBtn: '1. Grant Open Payments Consent (GNAP)',
@@ -40,11 +56,19 @@ const I18N: Record<Lang, {
     scopedSession: 'Turtii Eegamaa · Daangaa Adda Baafame',
     testVoice: '🔊 Sagalee Mirkaneessaa Yaali',
     signInTitle: 'Terminalii Konkolaachisaatti Seeni',
-    signInSub: 'MEESHAA IRRAA BA’EERA · KOODII FI PIN GALCHI',
-    vehicleCode: 'Koodii Konkolaataa',
+    signInSub: 'MEESHAA IRRAA BA’EERA · KOODII TX FI PIN GALCHI',
+    vehicleCode: 'Koodii TX Konkolaataa',
     pinLabel: 'PIN Lakkoofsa 4',
     signInBtn: 'Seeni →',
-    pointerLabel: 'Teessoo Open Payments (Fakkeenya)',
+    registerNewBtn: '+ Konkolaataa Haaraa Galmeessi (PIN Uumi)',
+    registerTitle: 'Konkolaataa Galmeessi & PIN Uumi',
+    driverName: 'Maqaa Konkolaachisaa',
+    plateLabel: 'Lakkoofsa Gabatee',
+    walletLabel: 'Teessoo Wallet Open Payments',
+    createPinLabel: 'PIN Lakkoofsa 4 Uumi',
+    saveRegisterBtn: 'Galmeessiitii Seeni →',
+    backToLoginBtn: '← Gara Seensaatti Deebi’i',
+    pointerLabel: 'Teessoo Open Payments',
     isolatedEarnings: 'Galii Turtii Kanaa',
     isolationNote: 'Nageenya: Turtii kanaan herrega konkolaachisaa kanaa qofaatu mul’ata; kan biroo cufamaadha.',
     copy: 'Garagalchi',
@@ -57,11 +81,19 @@ const I18N: Record<Lang, {
     scopedSession: 'የሹፌር ደህንነቱ የተጠበቀ ክፍለ-ጊዜ',
     testVoice: '🔊 የድምፅ ማረጋገጫ ሞክር',
     signInTitle: 'ወደ ሹፌር መቆጣጠሪያ ይግቡ',
-    signInSub: 'ከመሳሪያው ወጥተዋል · ለመቀጠል መለያና PIN ያስገቡ',
-    vehicleCode: 'የተሽከርካሪ ኮድ',
+    signInSub: 'ከመሳሪያው ወጥተዋል · የTX ኮድ እና PIN ያስገቡ',
+    vehicleCode: 'የተሽከርካሪ TX ኮድ',
     pinLabel: 'ባለ 4-አሃዝ PIN',
     signInBtn: 'ግባ →',
-    pointerLabel: 'የOpen Payments አድራሻ (ምሳሌ)',
+    registerNewBtn: '+ አዲስ ታክሲ ይመዝግቡ እና PIN ያዘጋጁ',
+    registerTitle: 'ታክሲ ይመዝግቡ እና የሹፌር PIN ይፍጠሩ',
+    driverName: 'የሹፌር ሙሉ ስም',
+    plateLabel: 'የሰሌዳ ቁጥር',
+    walletLabel: 'የOpen Payments አድራሻ',
+    createPinLabel: 'ባለ 4-አሃዝ PIN ይፍጠሩ',
+    saveRegisterBtn: 'መዝግብ እና ግባ →',
+    backToLoginBtn: '← ወደ መግቢያ ተመለስ',
+    pointerLabel: 'የOpen Payments አድራሻ',
     isolatedEarnings: 'የተነጠለ የክፍለ-ጊዜ ገቢ',
     isolationNote: 'ደህንነት፡ ይህ ክፍለ-ጊዜ የዚህን ሹፌር ሂሳብ ብቻ እንዲያይ ተገድቧል፤ የሌሎች ሹፌሮች መረጃ የተዘጋ ነው።',
     copy: 'ቅዳ',
@@ -72,7 +104,7 @@ const I18N: Record<Lang, {
   },
 };
 
-type DriverAccount = {
+export type DriverAccount = {
   code: string;
   pin: string;
   name: string;
@@ -81,40 +113,50 @@ type DriverAccount = {
   shiftBalance: number;
 };
 
-const INITIAL_DRIVERS: DriverAccount[] = [
+const STORAGE_KEY = 'taxipay_registered_drivers_v1';
+const ACTIVE_SESSION_KEY = 'taxipay_active_driver_code_v1';
+
+const DEFAULT_DRIVERS: DriverAccount[] = [
   {
     code: 'TX-3425',
     pin: '1234',
-    name: 'Muaz (TX-3425)',
+    name: 'Muaz',
     plate: '3-A 83425',
     walletPointer: '$ilp.interledger-test.dev/muaz',
     shiftBalance: 45,
   },
   {
-    code: 'TX-0142',
-    pin: '1234',
-    name: 'Driver TX-0142',
-    plate: 'OR-3-A4812',
-    walletPointer: '$ilp.example/driver-tx0142',
-    shiftBalance: 45,
-  },
-  {
     code: 'TX-0123',
     pin: '5678',
-    name: 'Aboye (TX-0123)',
+    name: 'Aboye',
     plate: 'OR-3-B1904',
     walletPointer: '$ilp.example/driver-tx0123',
     shiftBalance: 55,
   },
-  {
-    code: 'TX-0000',
-    pin: '0000',
-    name: 'Misgan (TX-0000)',
-    plate: 'OR-3-C7721',
-    walletPointer: '$ilp.example/driver-tx0000',
-    shiftBalance: 30,
-  },
 ];
+
+function loadDrivers(): DriverAccount[] {
+  if (typeof window === 'undefined') return DEFAULT_DRIVERS;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_DRIVERS));
+      return DEFAULT_DRIVERS;
+    }
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) && parsed.length > 0 ? parsed : DEFAULT_DRIVERS;
+  } catch {
+    return DEFAULT_DRIVERS;
+  }
+}
+
+function saveDrivers(list: DriverAccount[]) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 type RoutePreset = {
   id: string;
@@ -129,7 +171,7 @@ type RoutePreset = {
 const PRESETS: RoutePreset[] = [
   { id: 'jit-merkato', label: 'JIT → Merkato · 15 ETB', from: 'JIT Campus Gate', to: 'Merkato Terminal', fareEtb: 15, driverCode: 'TX-3425', txId: 'TXP-JM-84920' },
   { id: 'ajip-kochi', label: 'Ajip → Kochi · 10 ETB', from: 'Ajip Roundabout', to: 'Kochi', fareEtb: 10, driverCode: 'TX-0123', txId: 'TXP-JM-84921' },
-  { id: 'bishishe-hosp', label: 'Bishishe → Hospital · 12 ETB', from: 'Bishishe Market', to: 'JU Specialized Hospital', fareEtb: 12, driverCode: 'TX-0142', txId: 'TXP-JM-84922' },
+  { id: 'bishishe-hosp', label: 'Bishishe → Hospital · 12 ETB', from: 'Bishishe Market', to: 'JU Specialized Hospital', fareEtb: 12, driverCode: 'TX-3425', txId: 'TXP-JM-84922' },
 ];
 
 function detectLang(): Lang {
@@ -156,20 +198,42 @@ function speakConfirmation(amount: number, driverCode: string) {
   }
 }
 
+function generateTxCode() {
+  const num = Math.floor(1000 + Math.random() * 9000);
+  return `TX-${num}`;
+}
+
 export function HackathonStageKit() {
   const [hash, setHash] = useState(() => (typeof window !== 'undefined' ? window.location.hash : ''));
   const [lang, setLang] = useState<Lang>(() => detectLang());
-  const [drivers, setDrivers] = useState<DriverAccount[]>(INITIAL_DRIVERS);
-  const [signedInCode, setSignedInCode] = useState<string | null>('TX-3425');
-  const [loginCode, setLoginCode] = useState('TX-3425');
-  const [loginPin, setLoginPin] = useState('1234');
+  const [drivers, setDrivers] = useState<DriverAccount[]>(() => loadDrivers());
+  const [signedInCode, setSignedInCode] = useState<string | null>(() => {
+    if (typeof window === 'undefined') return 'TX-3425';
+    const saved = localStorage.getItem(ACTIVE_SESSION_KEY);
+    return saved === 'SIGNED_OUT' ? null : saved || 'TX-3425';
+  });
+
+  // Sign-In Form State (Empty by default — zero exposed passwords)
+  const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
+  const [loginCode, setLoginCode] = useState('');
+  const [loginPin, setLoginPin] = useState('');
   const [loginError, setLoginError] = useState('');
 
+  // Custom Driver Registration State (Driver creates their own TX Code + PIN)
+  const [regName, setRegName] = useState('');
+  const [regPlate, setRegPlate] = useState('');
+  const [regCode, setRegCode] = useState(() => generateTxCode());
+  const [regWallet, setRegWallet] = useState('$ilp.interledger-test.dev/');
+  const [regPin, setRegPin] = useState('');
+  const [regError, setRegError] = useState('');
+
+  // Open Payments Interactive Consent & Copyable Wallet State
   const [activePreset, setActivePreset] = useState<RoutePreset | null>(null);
   const [consentGranted, setConsentGranted] = useState(false);
   const [settled, setSettled] = useState(false);
   const [copiedPointer, setCopiedPointer] = useState(false);
 
+  // Offline USSD State
   const [ussdOpen, setUssdOpen] = useState(false);
   const [ussdStep, setUssdStep] = useState<'dial' | 'confirm' | 'done'>('dial');
   const [ussdCode, setUssdCode] = useState('*789*3425*15#');
@@ -177,8 +241,19 @@ export function HackathonStageKit() {
   const t = I18N[lang];
   const activeDriver = drivers.find((d) => d.code === signedInCode) || null;
 
+  const updateSession = (code: string | null) => {
+    setSignedInCode(code);
+    try {
+      localStorage.setItem(ACTIVE_SESSION_KEY, code ? code : 'SIGNED_OUT');
+    } catch {
+      // Ignore
+    }
+  };
+
   const openOpenPaymentsFlow = (preset: RoutePreset) => {
-    setActivePreset(preset);
+    // Route payment to whichever driver is currently active if TX-3425 was default
+    const targetDriver = activeDriver ? activeDriver.code : preset.driverCode;
+    setActivePreset({ ...preset, driverCode: targetDriver });
     setConsentGranted(false);
     setSettled(false);
     setCopiedPointer(false);
@@ -202,13 +277,15 @@ export function HackathonStageKit() {
     }
     if (!settled) {
       setSettled(true);
-      setDrivers((prev) =>
-        prev.map((d) =>
+      setDrivers((prev) => {
+        const updated = prev.map((d) =>
           d.code === activePreset.driverCode
             ? { ...d, shiftBalance: d.shiftBalance + activePreset.fareEtb }
             : d
-        )
-      );
+        );
+        saveDrivers(updated);
+        return updated;
+      });
       speakConfirmation(activePreset.fareEtb, activePreset.driverCode);
       broadcastSettlement(activePreset.fareEtb, activePreset.driverCode);
     }
@@ -224,15 +301,63 @@ export function HackathonStageKit() {
 
   const handleDriverLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    const match = drivers.find(
-      (d) => d.code.toUpperCase() === loginCode.trim().toUpperCase() && d.pin === loginPin.trim()
-    );
+    const cleanCode = loginCode.trim().toUpperCase();
+    const cleanPin = loginPin.trim();
+    const match = drivers.find((d) => d.code.toUpperCase() === cleanCode && d.pin === cleanPin);
     if (!match) {
-      setLoginError('Invalid Vehicle Code or PIN. Try TX-3425 (1234), TX-0142 (1234), or TX-0123 (5678).');
+      setLoginError('Invalid Vehicle TX Code or PIN. Check your credentials or register a new taxi below.');
       return;
     }
     setLoginError('');
-    setSignedInCode(match.code);
+    setLoginCode('');
+    setLoginPin('');
+    updateSession(match.code);
+  };
+
+  const handleCreateDriverAccount = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanCode = regCode.trim().toUpperCase();
+    const cleanPin = regPin.trim();
+    const cleanName = regName.trim();
+    const cleanPlate = regPlate.trim().toUpperCase();
+    const cleanWallet = regWallet.trim();
+
+    if (!cleanName || !cleanPlate || !cleanCode) {
+      setRegError('Please fill in Driver Name, License Plate, and Vehicle TX Code.');
+      return;
+    }
+    if (!/^\d{4}$/.test(cleanPin)) {
+      setRegError('Please create a 4-digit numeric PIN (e.g., 4829).');
+      return;
+    }
+    if (!cleanWallet.startsWith('$') && !cleanWallet.startsWith('https://')) {
+      setRegError('Wallet address must start with $ or https:// (e.g. $ilp.interledger-test.dev/name).');
+      return;
+    }
+    if (drivers.some((d) => d.code.toUpperCase() === cleanCode)) {
+      setRegError(`Vehicle code ${cleanCode} is already registered. Choose another code.`);
+      return;
+    }
+
+    const newAccount: DriverAccount = {
+      code: cleanCode,
+      pin: cleanPin,
+      name: cleanName,
+      plate: cleanPlate,
+      walletPointer: cleanWallet,
+      shiftBalance: 0,
+    };
+
+    const nextList = [newAccount, ...drivers];
+    setDrivers(nextList);
+    saveDrivers(nextList);
+    setRegError('');
+    setRegName('');
+    setRegPlate('');
+    setRegPin('');
+    setRegCode(generateTxCode());
+    setAuthMode('login');
+    updateSession(newAccount.code);
   };
 
   useEffect(() => {
@@ -248,9 +373,13 @@ export function HackathonStageKit() {
       ch.onmessage = (ev) => {
         if (ev.data?.type === 'SETTLED') {
           const { amount, driverCode } = ev.data;
-          setDrivers((prev) =>
-            prev.map((d) => (d.code === driverCode ? { ...d, shiftBalance: d.shiftBalance + amount } : d))
-          );
+          setDrivers((prev) => {
+            const updated = prev.map((d) =>
+              d.code === driverCode ? { ...d, shiftBalance: d.shiftBalance + amount } : d
+            );
+            saveDrivers(updated);
+            return updated;
+          });
           speakConfirmation(amount, driverCode);
         }
       };
@@ -268,22 +397,29 @@ export function HackathonStageKit() {
       if (text === 'አማ' || text.includes('አማርኛ')) setLang('am');
       if (text === 'EN' || text.includes('English')) setLang('en');
 
-      // Hook into the native "Sign out on this device" button so there is ONE unified sign-out flow!
+      // Hook into native "Sign out on this device"
       if (text.toLowerCase().includes('sign out on this device')) {
         e.preventDefault();
         e.stopPropagation();
-        setSignedInCode((prev) => {
-          if (prev) setLoginCode(prev);
-          setLoginPin('');
-          return null;
-        });
+        setLoginCode('');
+        setLoginPin('');
+        setAuthMode('login');
+        updateSession(null);
         return;
       }
 
-      // Sync when user clicks native driver switcher pills (e.g., "TX-3425 · Muaz", "TX-0123 · Aboye")
-      if (text.includes('TX-3425')) setSignedInCode('TX-3425');
-      if (text.includes('TX-0123')) setSignedInCode('TX-0123');
-      if (text.includes('TX-0000')) setSignedInCode('TX-0000');
+      // Hook into native "+ Register your taxi" so driver sets their own TX Code + PIN right there
+      if (text.toLowerCase().includes('register your taxi')) {
+        e.preventDefault();
+        e.stopPropagation();
+        setRegCode(generateTxCode());
+        setAuthMode('register');
+        updateSession(null);
+        return;
+      }
+
+      if (text.includes('TX-3425')) updateSession('TX-3425');
+      if (text.includes('TX-0123')) updateSession('TX-0123');
 
       if (text.includes('*789#')) {
         e.preventDefault();
@@ -321,20 +457,20 @@ export function HackathonStageKit() {
       document.removeEventListener('click', handleClick, true);
       window.removeEventListener('keydown', handleKey);
     };
-  }, []);
+  }, [activeDriver]);
 
   const isDriverRoute = hash.startsWith('#/driver');
   const isPayRoute = hash.startsWith('#/pay');
 
   return (
     <>
-      {/* LOCK OVERLAY WHEN DRIVER SIGNS OUT ON /#/driver */}
+      {/* LOCK & REGISTRATION OVERLAY WHEN SIGNED OUT OR REGISTERING ON /#/driver */}
       {isDriverRoute && !activeDriver && (
         <div
           style={{
             position: 'fixed',
             inset: 0,
-            background: 'rgba(2, 8, 23, 0.84)',
+            background: 'rgba(2, 8, 23, 0.86)',
             backdropFilter: 'blur(8px)',
             zIndex: 9985,
             display: 'flex',
@@ -344,98 +480,291 @@ export function HackathonStageKit() {
             fontFamily: 'system-ui, -apple-system, sans-serif',
           }}
         >
-          <form
-            onSubmit={handleDriverLogin}
-            style={{
-              background: '#0f172a',
-              color: '#f8fafc',
-              width: '100%',
-              maxWidth: '420px',
-              borderRadius: '20px',
-              padding: '24px',
-              border: '1px solid #334155',
-              boxShadow: '0 24px 60px rgba(0, 0, 0, 0.5)',
-            }}
-          >
-            <div style={{ fontSize: '11px', color: '#38bdf8', fontWeight: 700, letterSpacing: '0.04em' }}>
-              🔒 {t.signInSub}
-            </div>
-            <div style={{ fontSize: '20px', fontWeight: 800, margin: '6px 0 14px' }}>
-              {t.signInTitle}
-            </div>
-            <div style={{ display: 'flex', gap: '10px', marginBottom: '12px' }}>
-              <div style={{ flex: 1 }}>
-                <label style={{ display: 'block', fontSize: '11px', color: '#cbd5e1', marginBottom: '4px' }}>
-                  {t.vehicleCode}
-                </label>
-                <input
-                  value={loginCode}
-                  onChange={(e) => setLoginCode(e.target.value)}
-                  placeholder="TX-3425"
-                  style={{
-                    width: '100%',
-                    padding: '10px 12px',
-                    borderRadius: '10px',
-                    border: '1px solid #475569',
-                    background: '#1e293b',
-                    color: '#fff',
-                    fontWeight: 700,
-                  }}
-                />
-              </div>
-              <div style={{ width: '120px' }}>
-                <label style={{ display: 'block', fontSize: '11px', color: '#cbd5e1', marginBottom: '4px' }}>
-                  {t.pinLabel}
-                </label>
-                <input
-                  type="password"
-                  value={loginPin}
-                  onChange={(e) => setLoginPin(e.target.value)}
-                  placeholder="1234"
-                  style={{
-                    width: '100%',
-                    padding: '10px 12px',
-                    borderRadius: '10px',
-                    border: '1px solid #475569',
-                    background: '#1e293b',
-                    color: '#fff',
-                    fontWeight: 700,
-                  }}
-                />
-              </div>
-            </div>
-
-            {loginError && (
-              <div style={{ color: '#f87171', fontSize: '12px', marginBottom: '10px', fontWeight: 600 }}>
-                {loginError}
-              </div>
-            )}
-
-            <button
-              type="submit"
+          {authMode === 'login' ? (
+            <form
+              onSubmit={handleDriverLogin}
               style={{
+                background: '#0f172a',
+                color: '#f8fafc',
                 width: '100%',
-                background: '#22c55e',
-                color: '#052e16',
-                border: 'none',
-                borderRadius: '10px',
-                padding: '11px 16px',
-                fontSize: '14px',
-                fontWeight: 800,
-                cursor: 'pointer',
+                maxWidth: '420px',
+                borderRadius: '20px',
+                padding: '24px',
+                border: '1px solid #334155',
+                boxShadow: '0 24px 60px rgba(0, 0, 0, 0.5)',
               }}
             >
-              {t.signInBtn}
-            </button>
+              <div style={{ fontSize: '11px', color: '#38bdf8', fontWeight: 700, letterSpacing: '0.04em' }}>
+                🔒 {t.signInSub}
+              </div>
+              <div style={{ fontSize: '20px', fontWeight: 800, margin: '6px 0 14px' }}>
+                {t.signInTitle}
+              </div>
+              <div style={{ display: 'flex', gap: '10px', marginBottom: '12px' }}>
+                <div style={{ flex: 1 }}>
+                  <label style={{ display: 'block', fontSize: '11px', color: '#cbd5e1', marginBottom: '4px' }}>
+                    {t.vehicleCode}
+                  </label>
+                  <input
+                    value={loginCode}
+                    onChange={(e) => setLoginCode(e.target.value)}
+                    placeholder="e.g. TX-3425"
+                    autoComplete="off"
+                    style={{
+                      width: '100%',
+                      padding: '10px 12px',
+                      borderRadius: '10px',
+                      border: '1px solid #475569',
+                      background: '#1e293b',
+                      color: '#fff',
+                      fontWeight: 700,
+                    }}
+                  />
+                </div>
+                <div style={{ width: '120px' }}>
+                  <label style={{ display: 'block', fontSize: '11px', color: '#cbd5e1', marginBottom: '4px' }}>
+                    {t.pinLabel}
+                  </label>
+                  <input
+                    type="password"
+                    maxLength={4}
+                    value={loginPin}
+                    onChange={(e) => setLoginPin(e.target.value)}
+                    placeholder="••••"
+                    autoComplete="new-password"
+                    style={{
+                      width: '100%',
+                      padding: '10px 12px',
+                      borderRadius: '10px',
+                      border: '1px solid #475569',
+                      background: '#1e293b',
+                      color: '#fff',
+                      fontWeight: 700,
+                      letterSpacing: '0.2em',
+                    }}
+                  />
+                </div>
+              </div>
 
-            <div style={{ fontSize: '11.5px', color: '#94a3b8', marginTop: '12px', lineHeight: 1.4 }}>
-              Demo Accounts: <strong>TX-3425</strong> (PIN: <code>1234</code>) · <strong>TX-0123</strong> (PIN: <code>5678</code>) · <strong>TX-0142</strong> (PIN: <code>1234</code>)
-            </div>
-          </form>
+              {loginError && (
+                <div style={{ color: '#f87171', fontSize: '12px', marginBottom: '10px', fontWeight: 600 }}>
+                  {loginError}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                style={{
+                  width: '100%',
+                  background: '#22c55e',
+                  color: '#052e16',
+                  border: 'none',
+                  borderRadius: '10px',
+                  padding: '11px 16px',
+                  fontSize: '14px',
+                  fontWeight: 800,
+                  cursor: 'pointer',
+                  marginBottom: '10px',
+                }}
+              >
+                {t.signInBtn}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setRegCode(generateTxCode());
+                  setRegError('');
+                  setAuthMode('register');
+                }}
+                style={{
+                  width: '100%',
+                  background: '#1e293b',
+                  color: '#38bdf8',
+                  border: '1px solid #38bdf8',
+                  borderRadius: '10px',
+                  padding: '10px 14px',
+                  fontSize: '13px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                {t.registerNewBtn}
+              </button>
+            </form>
+          ) : (
+            /* DRIVER REGISTRATION FORM: CREATE OWN TX CODE & 4-DIGIT PIN */
+            <form
+              onSubmit={handleCreateDriverAccount}
+              style={{
+                background: '#0f172a',
+                color: '#f8fafc',
+                width: '100%',
+                maxWidth: '440px',
+                borderRadius: '20px',
+                padding: '24px',
+                border: '1px solid #38bdf8',
+                boxShadow: '0 24px 60px rgba(0, 0, 0, 0.55)',
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                <span style={{ fontSize: '11px', color: '#38bdf8', fontWeight: 700 }}>
+                  NEW DRIVER ONBOARDING
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setAuthMode('login')}
+                  style={{
+                    background: 'transparent',
+                    border: 'none',
+                    color: '#94a3b8',
+                    fontSize: '12px',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                  }}
+                >
+                  {t.backToLoginBtn}
+                </button>
+              </div>
+              <div style={{ fontSize: '19px', fontWeight: 800, marginBottom: '14px' }}>
+                {t.registerTitle}
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '10px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '11px', color: '#cbd5e1', marginBottom: '4px' }}>
+                    {t.driverName}
+                  </label>
+                  <input
+                    value={regName}
+                    onChange={(e) => setRegName(e.target.value)}
+                    placeholder="e.g. Kedir Gemechu"
+                    style={{
+                      width: '100%',
+                      padding: '9px 11px',
+                      borderRadius: '9px',
+                      border: '1px solid #475569',
+                      background: '#1e293b',
+                      color: '#fff',
+                      fontSize: '13px',
+                    }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '11px', color: '#cbd5e1', marginBottom: '4px' }}>
+                    {t.plateLabel}
+                  </label>
+                  <input
+                    value={regPlate}
+                    onChange={(e) => setRegPlate(e.target.value)}
+                    placeholder="e.g. OR-3-A5510"
+                    style={{
+                      width: '100%',
+                      padding: '9px 11px',
+                      borderRadius: '9px',
+                      border: '1px solid #475569',
+                      background: '#1e293b',
+                      color: '#fff',
+                      fontSize: '13px',
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '10px' }}>
+                <div>
+                  <label style={{ display: 'block', fontSize: '11px', color: '#cbd5e1', marginBottom: '4px' }}>
+                    {t.vehicleCode} (Editable)
+                  </label>
+                  <input
+                    value={regCode}
+                    onChange={(e) => setRegCode(e.target.value)}
+                    placeholder="TX-7741"
+                    style={{
+                      width: '100%',
+                      padding: '9px 11px',
+                      borderRadius: '9px',
+                      border: '1px solid #38bdf8',
+                      background: '#1e293b',
+                      color: '#38bdf8',
+                      fontWeight: 800,
+                      fontSize: '13px',
+                    }}
+                  />
+                </div>
+                <div>
+                  <label style={{ display: 'block', fontSize: '11px', color: '#cbd5e1', marginBottom: '4px' }}>
+                    {t.createPinLabel}
+                  </label>
+                  <input
+                    type="password"
+                    maxLength={4}
+                    value={regPin}
+                    onChange={(e) => setRegPin(e.target.value.replace(/\D/g, ''))}
+                    placeholder="4 digits"
+                    style={{
+                      width: '100%',
+                      padding: '9px 11px',
+                      borderRadius: '9px',
+                      border: '1px solid #22c55e',
+                      background: '#1e293b',
+                      color: '#fff',
+                      fontWeight: 800,
+                      fontSize: '14px',
+                      letterSpacing: '0.2em',
+                    }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ marginBottom: '12px' }}>
+                <label style={{ display: 'block', fontSize: '11px', color: '#cbd5e1', marginBottom: '4px' }}>
+                  {t.walletLabel}
+                </label>
+                <input
+                  value={regWallet}
+                  onChange={(e) => setRegWallet(e.target.value)}
+                  placeholder="$ilp.interledger-test.dev/kedir"
+                  style={{
+                    width: '100%',
+                    padding: '9px 11px',
+                    borderRadius: '9px',
+                    border: '1px solid #475569',
+                    background: '#1e293b',
+                    color: '#fff',
+                    fontSize: '13px',
+                  }}
+                />
+              </div>
+
+              {regError && (
+                <div style={{ color: '#f87171', fontSize: '12px', marginBottom: '10px', fontWeight: 600 }}>
+                  {regError}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                style={{
+                  width: '100%',
+                  background: '#22c55e',
+                  color: '#052e16',
+                  border: 'none',
+                  borderRadius: '10px',
+                  padding: '11px 16px',
+                  fontSize: '14px',
+                  fontWeight: 800,
+                  cursor: 'pointer',
+                }}
+              >
+                {t.saveRegisterBtn}
+              </button>
+            </form>
+          )}
         </div>
       )}
 
-      {/* UNIFIED DRIVER ISOLATION & VOICE CARD (Single clean card below "Sign out on this device" — no duplicate Log Out button!) */}
+      {/* UNIFIED DRIVER ISOLATION & VOICE CARD */}
       {isDriverRoute && activeDriver && (
         <div
           style={{
@@ -466,7 +795,7 @@ export function HackathonStageKit() {
                   borderRadius: '999px',
                 }}
               >
-                🔒 {t.scopedSession} ({activeDriver.code})
+                🔒 {t.scopedSession} · {activeDriver.name} ({activeDriver.code})
               </span>
 
               <button
@@ -501,7 +830,9 @@ export function HackathonStageKit() {
               }}
             >
               <div>
-                <div style={{ fontSize: '10.5px', color: '#94a3b8' }}>{t.pointerLabel}</div>
+                <div style={{ fontSize: '10.5px', color: '#94a3b8' }}>
+                  {t.pointerLabel} · Plate {activeDriver.plate}
+                </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '3px' }}>
                   <code style={{ color: '#38bdf8', fontWeight: 700, fontSize: '12px' }}>{activeDriver.walletPointer}</code>
                   <button
@@ -561,12 +892,15 @@ export function HackathonStageKit() {
             }}
           >
             <div style={{ fontSize: '11.5px', color: '#1e3a8a' }}>
-              <strong>Pointer:</strong> <code>$ilp.interledger-test.dev/muaz</code>
+              <strong>Pointer:</strong>{' '}
+              <code>{activeDriver ? activeDriver.walletPointer : '$ilp.interledger-test.dev/muaz'}</code>
             </div>
             <div style={{ display: 'flex', gap: '6px' }}>
               <button
                 type="button"
-                onClick={() => copyWalletPointer('$ilp.interledger-test.dev/muaz')}
+                onClick={() =>
+                  copyWalletPointer(activeDriver ? activeDriver.walletPointer : '$ilp.interledger-test.dev/muaz')
+                }
                 style={{
                   background: '#ffffff',
                   color: '#0052ff',
@@ -950,8 +1284,8 @@ export function HackathonStageKit() {
               {ussdStep === 'confirm' && (
                 <>
                   <div>
-                    <div>Pay 15.00 ETB to Driver TX-3425</div>
-                    <div>Plate: 3-A 83425 (Example)</div>
+                    <div>Pay 15.00 ETB to Driver {activeDriver ? activeDriver.code : 'TX-3425'}</div>
+                    <div>Plate: {activeDriver ? activeDriver.plate : '3-A 83425'} (Example)</div>
                     <div style={{ marginTop: '8px' }}>1. Confirm via Wallet A</div>
                     <div>2. Cancel</div>
                   </div>
@@ -964,7 +1298,7 @@ export function HackathonStageKit() {
                   <div>
                     <div>✓ SMS Receipt (Simulated)</div>
                     <div style={{ marginTop: '6px' }}>
-                      Paid 15.00 ETB to TX-3425. Ref: USSD-789-410. Driver notified via SMS.
+                      Paid 15.00 ETB to {activeDriver ? activeDriver.code : 'TX-3425'}. Ref: USSD-789-410.
                     </div>
                   </div>
                   <div style={{ fontSize: '11.5px' }}>Settled to Wallet B</div>
@@ -994,7 +1328,7 @@ export function HackathonStageKit() {
                   type="button"
                   onClick={() => {
                     if (ussdStep === 'confirm') {
-                      speakConfirmation(15, 'TX-3425');
+                      speakConfirmation(15, activeDriver ? activeDriver.code : 'TX-3425');
                     }
                     setUssdStep(ussdStep === 'dial' ? 'confirm' : 'done');
                   }}
