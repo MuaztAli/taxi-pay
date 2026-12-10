@@ -25,13 +25,14 @@ export function VerifyPage({ driverId, presetMinor }: { driverId: string; preset
   const state = useAppState()
   const driver = useMemo(() => allDrivers(state).find((d) => d.id === driverId), [state, driverId])
   const [raw, setRaw] = useState(presetMinor ? formatValue(presetMinor).replace(/,/g, '') : '')
-  const [splitBy, setSplitBy] = useState<1 | 2 | 3>(1)
+  type FareMode = "single" | "x2" | "x3" | "div2" | "div3";
+  const [fareMode, setFareMode] = useState<FareMode>("single")
   const [touched, setTouched] = useState(false)
 
   if (!driver) return <NotFound />
 
   const minor = parseEtb(raw)
-  const shareMinor = minor !== null ? Math.ceil(minor / splitBy) : null
+  const shareMinor = minor !== null ? (fareMode === "x2" ? minor * 2 : fareMode === "x3" ? minor * 3 : fareMode === "div2" ? Math.ceil(minor / 2) : fareMode === "div3" ? Math.ceil(minor / 3) : minor) : null
   const valid = shareMinor !== null && shareMinor >= MIN && shareMinor <= MAX
   const showError = touched && raw !== '' && !valid
 
@@ -85,23 +86,31 @@ export function VerifyPage({ driverId, presetMinor }: { driverId: string; preset
               ))}
             </div>
 
-            <div className="chips" role="group" aria-label="Split Fare" style={{ marginTop: 8 }}>
-              {([1, 2, 3] as const).map((n) => (
+            <div className="chips" role="group" aria-label="Group or Split Fare" style={{ marginTop: 8 }}>
+              {([
+                ["single", "1 Seat"],
+                ["x2", "× 2 Seats"],
+                ["x3", "× 3 Seats"],
+                ["div2", "÷ 2 Split"],
+                ["div3", "÷ 3 Split"],
+              ] as const).map(([mode, label]) => (
                 <button
-                  key={n}
+                  key={mode}
                   type="button"
-                  className={`chip${splitBy === n ? ' is-on' : ''}`}
-                  aria-pressed={splitBy === n}
-                  onClick={() => setSplitBy(n)}
+                  className={`chip${fareMode === mode ? " is-on" : ""}`}
+                  aria-pressed={fareMode === mode}
+                  onClick={() => setFareMode(mode)}
                 >
-                  {n === 1 ? '1 Rider (Full)' : `÷ ${n} Riders`}
+                  {label}
                 </button>
               ))}
             </div>
 
-            {splitBy > 1 && shareMinor !== null && (
+            {fareMode !== "single" && shareMinor !== null && (
               <p className="fare__desc" style={{ fontWeight: 600, marginTop: 6 }}>
-                Your split share (1/{splitBy}): ETB {(shareMinor / 100).toFixed(2)}
+                {fareMode.startsWith("x")
+                  ? `Paying for ${fareMode.slice(1)} seats: ETB ${(shareMinor / 100).toFixed(2)}`
+                  : `Your split share (1/${fareMode.slice(3)}): ETB ${(shareMinor / 100).toFixed(2)}`}
               </p>
             )}
           </div>
