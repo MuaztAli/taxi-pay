@@ -154,6 +154,37 @@ export default {
         return Response.json({ ok: true, transaction: tx }, { status: 201 })
       }
 
+      if (url.pathname === '/api/driver-otp' && request.method === 'POST') {
+        const body = (await request.json()) as { phone?: string; code?: string; name?: string }
+        const phone = (body.phone || '').trim()
+        const code = (body.code || '').trim()
+        if (!phone || !code) {
+          return Response.json({ ok: false, error: 'Missing phone or OTP code' }, { status: 400 })
+        }
+        await env.DB.prepare(`CREATE TABLE IF NOT EXISTS sms_outbox (
+          id TEXT PRIMARY KEY,
+          tx_id TEXT NOT NULL,
+          recipient_role TEXT NOT NULL,
+          phone TEXT NOT NULL,
+          body TEXT NOT NULL,
+          status TEXT NOT NULL DEFAULT 'pending',
+          created_at INTEGER NOT NULL
+        )`).run()
+        const otpId = `otp-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`
+        await env.DB.prepare(
+          'INSERT INTO sms_outbox (id, tx_id, recipient_role, phone, body, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
+        ).bind(
+          otpId,
+          otpId,
+          'driver_otp',
+          phone,
+          `TaxiPay Driver Verification OTP: ${code}. Enter this code to activate SMS payment alerts.`,
+          'pending',
+          Date.now()
+        ).run()
+        return Response.json({ ok: true })
+      }
+
       if (url.pathname === '/api/sms-outbox' && request.method === 'GET') {
         await env.DB.prepare(`CREATE TABLE IF NOT EXISTS sms_outbox (
           id TEXT PRIMARY KEY,
