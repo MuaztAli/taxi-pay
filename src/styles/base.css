@@ -218,3 +218,60 @@ header, .topbar, .nav {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
+
+/* Show Drivers, Protocol, How it works, Safety, and *889# USSD directly on mobile without a 3-line hamburger menu */
+@media (max-width: 1023px) {
+  .topbar__burger,
+  .nav__burger,
+  button[aria-label*="Menu" i],
+  button[aria-label*="menu" i] {
+    display: none !important;
+  }
+
+  .topbar__inner,
+  .nav__inner {
+    flex-wrap: wrap !important;
+    row-gap: 8px !important;
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+  }
+
+  .topbar__links,
+  .nav__links {
+    display: flex !important;
+    position: static !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+    order: 3 !important;
+    overflow-x: auto !important;
+    white-space: nowrap !important;
+    padding: 4px 0 2px !important;
+    scrollbar-width: none !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  .topbar__links::-webkit-scrollbar,
+  .nav__links::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  .topbar__links a,
+  .nav__links a {
+    display: inline-flex !important;
+    align-items: center !important;
+    padding: 5px 11px !important;
+    border-radius: 999px !important;
+    font-size: 12.5px !important;
+    font-weight: 500 !important;
+    background: rgba(255, 255, 255, 0.12) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Adjust mobile hero top margin to clear the two-row sticky header */
+  .hero__photo-frame {
+    margin-top: 112px !important;
+  }
+}
