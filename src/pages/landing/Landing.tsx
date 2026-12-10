@@ -91,14 +91,32 @@ function Hero() {
   useParallax(ref)
   return (
     <section ref={ref} className="hero on-dark" id="top" aria-labelledby="hero-title">
-      <Photo
-        name="hero-pay"
-        widths={[900, 1600]}
-        sizes="(min-width: 1024px) 54vw, 100vw"
-        alt="A blue bajaj moving through a Jimma street at dusk, streetlights coming on under a deep blue sky"
-        className="hero__photo"
-        priority
-      />
+      <div
+        className="hero__photo-frame"
+        style={{
+          position: 'absolute',
+          width: '44vw',
+          maxWidth: '640px',
+          height: '64vh',
+          maxHeight: '500px',
+          top: '54%',
+          right: '3vw',
+          transform: 'translateY(-50%)',
+          borderRadius: '24px',
+          overflow: 'hidden',
+          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.45)',
+          border: '1px solid rgba(255, 255, 255, 0.16)',
+          zIndex: 1,
+        }}
+      >
+        <Photo
+          name="hero-pay"
+          widths={[900, 1600]}
+          sizes="(min-width: 1024px) 44vw, 100vw"
+          alt="A taxi passenger paying a fare digitally from their smartphone inside a vehicle"
+          priority
+        />
+      </div>
       <div className="hero__shade" aria-hidden="true" />
       <a
         href="#/pay?route=JIT%20Campus%20%E2%86%92%20Merkato&amount=15"
