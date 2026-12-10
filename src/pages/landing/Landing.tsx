@@ -624,7 +624,7 @@ function Closing() {
   useParallax(ref)
   return (
     <section ref={ref} className="closing on-dark" aria-labelledby="closing-title">
-      <Photo name="jimma-streetlights" widths={[1200, 2400]} sizes="100vw" alt="Streetlights glowing over a row of shops in Jimma at night" className="closing__photo" />
+      <Photo name="any-wallet" widths={[1200, 2400]} sizes="100vw" alt="Passenger paying a fare digitally inside a Jimma minibus taxi using TaxiPay" className="closing__photo" />
       <div className="closing__shade" aria-hidden="true" />
       <div className="closing__inner wrap">
         <h2 id="closing-title" className="display t-hero closing__title" data-reveal>{t.closing.titleA}<br /><em>{t.closing.titleB}</em></h2>
