@@ -36,16 +36,83 @@ export function ThemeToggle({ tone = 'ink' }: { tone?: 'ink' | 'light' }) {
 export function LangSwitch({ tone = 'ink' }: { tone?: 'ink' | 'light' }) {
   const lang = useLang()
   const t = useT()
+  const [open, setOpen] = useState(false)
+  const labels: Record<Lang, string> = {
+    en: 'English',
+    om: 'Afaan Oromoo',
+    am: 'አማርኛ',
+  }
+
   return (
-    <div style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
+    <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
       <ThemeToggle tone={tone} />
-      <div className={`lang lang--${tone}`} role="group" aria-label={t.common.language}>
-      {LANGS.map((l: Lang) => (
-        <button key={l} type="button" className="lang__opt" aria-pressed={l === lang} lang={l} onClick={() => setLang(l)} title={DICTS[l].lang[l]}>
-          {DICTS[l].meta.short}
-        </button>
-      ))}
-    </div>
+      <button
+        type="button"
+        className={`lang-btn lang-btn--${tone}`}
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-haspopup="listbox"
+        aria-label={t.common.language}
+        style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+      >
+        <Icon name="globe" size={15} />
+        <span>{DICTS[lang].meta.short}</span>
+        <Icon name="chevronDown" size={14} />
+      </button>
+      {open && (
+        <div
+          role="listbox"
+          aria-label={t.common.language}
+          style={{
+            position: 'absolute',
+            top: 'calc(100% + 8px)',
+            right: 0,
+            minWidth: '165px',
+            background: 'var(--paper, #ffffff)',
+            color: 'var(--ink, #0a1a33)',
+            border: '1px solid var(--rule, #dcd6cb)',
+            borderRadius: '14px',
+            padding: '6px',
+            boxShadow: '0 12px 28px rgba(10, 26, 51, 0.18)',
+            zIndex: 50,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '2px',
+          }}
+        >
+          {LANGS.map((l: Lang) => (
+            <button
+              key={l}
+              type="button"
+              role="option"
+              aria-selected={l === lang}
+              lang={l}
+              onClick={() => {
+                setLang(l)
+                setOpen(false)
+              }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                width: '100%',
+                padding: '9px 12px',
+                border: 'none',
+                borderRadius: '10px',
+                background: l === lang ? 'var(--blue-wash, rgba(37, 99, 235, 0.1))' : 'transparent',
+                color: 'inherit',
+                fontWeight: l === lang ? 600 : 400,
+                fontSize: '0.9rem',
+                cursor: 'pointer',
+                textAlign: 'left',
+              }}
+            >
+              <span>{labels[l]}</span>
+              {l === lang && <Icon name="check" size={15} strokeWidth={2.2} />}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   )
 }
