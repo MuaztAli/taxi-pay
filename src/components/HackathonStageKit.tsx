@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { registerDriver, selectDriver, signOut, syncFromBackend } from '../lib/store';
+import { useEffect, useRef, useState } from 'react';
+import { registerDriver, selectDriver, signOut, syncFromBackend, subscribe, getState } from '../lib/store';
 
 type Lang = 'en' | 'om' | 'am';
 
@@ -264,6 +264,25 @@ export function HackathonStageKit() {
     }, 3000);
     return () => clearInterval(timer);
   }, []);
+
+  const [, setTick] = useState(0); useEffect(() => { const unsub = subscribe(() => setTick((n) => n + 1)); return () => { unsub(); }; }, []); const store = getState();
+  const seenTxIdsRef = useRef<Set<string> | null>(null);
+
+  useEffect(() => {
+    const completed = store.transactions.filter((t) => t.status === 'completed' && !t.example);
+    if (seenTxIdsRef.current === null) {
+      seenTxIdsRef.current = new Set(completed.map((t) => t.id));
+      return;
+    }
+    const newlyArrived = completed.filter((t) => !seenTxIdsRef.current!.has(t.id));
+    if (newlyArrived.length > 0) {
+      newlyArrived.forEach((t) => seenTxIdsRef.current!.add(t.id));
+      const latest = newlyArrived[0];
+      const amountEtb = Math.round(latest.receiveMinor / 100);
+      speakConfirmation(amountEtb, signedInCode || 'TX-8980');
+    }
+  }, [store.transactions, signedInCode]);
+
 
   const [copiedPointer, setCopiedPointer] = useState(false);
 
