@@ -335,7 +335,8 @@ export function HackathonStageKit() {
     }
   };
 
-  const openOpenPaymentsFlow = (preset: RoutePreset) => {
+  const openOpenPaymentsFlow = (preset: RoutePreset, manual = false) => {
+    if (!manual) return
     // Route payment to whichever driver is currently active if TX-3425 was default
     const targetDriver = activeDriver ? activeDriver.code : preset.driverCode;
     setActivePreset({ ...preset, driverCode: targetDriver });
@@ -1037,7 +1038,7 @@ export function HackathonStageKit() {
               </button>
               <button
                 type="button"
-                onClick={() => openOpenPaymentsFlow(PRESETS[0])}
+                onClick={() => openOpenPaymentsFlow(PRESETS[0], true)}
                 style={{
                   background: '#0052ff',
                   color: '#ffffff',
@@ -1090,7 +1091,7 @@ export function HackathonStageKit() {
         </button>
         <button
           type="button"
-          onClick={() => openOpenPaymentsFlow(PRESETS[0])}
+          onClick={() => openOpenPaymentsFlow(PRESETS[0], true)}
           style={{
             background: '#0052ff',
             color: '#ffffff',
