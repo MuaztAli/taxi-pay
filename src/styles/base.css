@@ -275,3 +275,15 @@ header, .topbar, .nav {
     margin-top: 112px !important;
   }
 }
+
+/* 3. High-contrast projector polish for Pediatric Hall stage presentation */
+header, .topbar, .nav {
+  background: rgba(7, 20, 43, 0.84) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+header a, .topbar a, .nav a,
+header button, .topbar button, .nav button {
+  color: #f8fafc !important;
+}

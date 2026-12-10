@@ -27,7 +27,7 @@ const TYPE = [
   ['Lead', 't-lead', 'Scan the code in any minibus or bajaj.', 'Inter 400 · 18px / 1.6'],
   ['Body', '', 'Passengers see your name and plate before they pay.', 'Inter 400 · 16px / 1.55'],
   ['Small', 't-small', 'Quote from Wallet A · valid for 4:59', 'Inter 400 · 14px'],
-  ['Caption', 't-caption', 'Photo: Rod Waddington, CC BY-SA 2.0', 'Inter 400 · 12px'],
+  ['Caption', 't-caption', 'TaxiPay Jimma Prototype Visuals', 'Inter 400 · 12px'],
 ] as const
 
 const SPACE = [4, 8, 12, 16, 24, 32, 48, 64, 96, 128, 160]

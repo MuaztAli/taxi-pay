@@ -146,7 +146,7 @@ export const en = {
   footer: {
     team: 'Group 6 · Jimma University Open Payments Hackathon',
     disclaimer: 'Prototype. Every payment is simulated and no wallet provider is connected. Names, plates, wallet addresses and amounts are examples.',
-    photos: 'Photos: “Night in Jimma” and “Street Lights, Jimma” by Rod Waddington, via Wikimedia Commons, CC BY-SA 2.0. Colour graded and cropped.',
+    photos: 'Transit cabin visuals created for TaxiPay Jimma prototype.',
     photo3: '“Taxi Addis Abeba” by Vob08, via Wikimedia Commons, CC BY-SA 3.0. Number plate blurred, colour graded and cropped.',
     system: 'Design system',
   },

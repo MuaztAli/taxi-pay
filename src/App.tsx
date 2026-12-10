@@ -1,3 +1,4 @@
+import { HackathonStageKit } from './components/HackathonStageKit';
 import { useEffect, useState } from 'react'
 import { UssdSimulator } from './pages/ussd/UssdSimulator'
 import { getOutbox, flushOutbox, useAppState } from './lib/store'
@@ -76,6 +77,7 @@ export default function App() {
   return (
     <div className="root">
       <NetworkStatusBar />
+      <HackathonStageKit />
       <Routes />
       <Toaster />
     </div>
