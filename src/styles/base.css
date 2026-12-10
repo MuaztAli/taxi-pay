@@ -100,3 +100,13 @@ ol, ul { padding: 0; list-style: none; }
 @media (prefers-reduced-motion: reduce) {
   .hero__inner, .hero__photo, .closing__photo, .drivers__photo img, .drivers__sticker { transform: none !important; opacity: 1 !important; }
 }
+
+
+/* Enforce Lexend Deca across display and body text */
+:root {
+  --font-display: 'Lexend Deca', 'Noto Sans Ethiopic', system-ui, sans-serif !important;
+  --font-sans: 'Lexend Deca', 'Noto Sans Ethiopic', system-ui, sans-serif !important;
+}
+body, h1, h2, h3, .hero__title, .brand__city {
+  font-family: 'Lexend Deca', 'Noto Sans Ethiopic', system-ui, sans-serif !important;
+}
