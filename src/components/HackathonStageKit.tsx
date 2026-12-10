@@ -5,7 +5,6 @@ type Lang = 'en' | 'om' | 'am';
 const I18N: Record<Lang, {
   scopedSession: string;
   testVoice: string;
-  logOut: string;
   signInTitle: string;
   signInSub: string;
   vehicleCode: string;
@@ -22,10 +21,9 @@ const I18N: Record<Lang, {
 }> = {
   en: {
     scopedSession: 'Scoped Session · Row-Level Isolation',
-    testVoice: '🔊 Test Voice',
-    logOut: 'Log Out',
+    testVoice: '🔊 Test Voice Alert',
     signInTitle: 'Driver Terminal Sign-In',
-    signInSub: 'SIGNED OUT · AUTHENTICATE TO ACCESS ISOLATED LEDGER',
+    signInSub: 'DEVICE SIGNED OUT · ENTER VEHICLE CODE & PIN TO UNLOCK LEDGER',
     vehicleCode: 'Vehicle Code',
     pinLabel: '4-Digit PIN',
     signInBtn: 'Sign In →',
@@ -40,10 +38,9 @@ const I18N: Record<Lang, {
   },
   om: {
     scopedSession: 'Turtii Eegamaa · Daangaa Adda Baafame',
-    testVoice: '🔊 Sagalee Yaali',
-    logOut: 'Ba’i',
+    testVoice: '🔊 Sagalee Mirkaneessaa Yaali',
     signInTitle: 'Terminalii Konkolaachisaatti Seeni',
-    signInSub: 'BA’EERA · SEENI',
+    signInSub: 'MEESHAA IRRAA BA’EERA · KOODII FI PIN GALCHI',
     vehicleCode: 'Koodii Konkolaataa',
     pinLabel: 'PIN Lakkoofsa 4',
     signInBtn: 'Seeni →',
@@ -58,10 +55,9 @@ const I18N: Record<Lang, {
   },
   am: {
     scopedSession: 'የሹፌር ደህንነቱ የተጠበቀ ክፍለ-ጊዜ',
-    testVoice: '🔊 ድምፅ ሞክር',
-    logOut: 'ውጣ',
+    testVoice: '🔊 የድምፅ ማረጋገጫ ሞክር',
     signInTitle: 'ወደ ሹፌር መቆጣጠሪያ ይግቡ',
-    signInSub: 'ሹፌሩ ወጥቷል · ለመቀጠል ይግቡ',
+    signInSub: 'ከመሳሪያው ወጥተዋል · ለመቀጠል መለያና PIN ያስገቡ',
     vehicleCode: 'የተሽከርካሪ ኮድ',
     pinLabel: 'ባለ 4-አሃዝ PIN',
     signInBtn: 'ግባ →',
@@ -87,20 +83,36 @@ type DriverAccount = {
 
 const INITIAL_DRIVERS: DriverAccount[] = [
   {
+    code: 'TX-3425',
+    pin: '1234',
+    name: 'Muaz (TX-3425)',
+    plate: '3-A 83425',
+    walletPointer: '$ilp.interledger-test.dev/muaz',
+    shiftBalance: 45,
+  },
+  {
     code: 'TX-0142',
     pin: '1234',
-    name: 'TX-0142',
+    name: 'Driver TX-0142',
     plate: 'OR-3-A4812',
     walletPointer: '$ilp.example/driver-tx0142',
     shiftBalance: 45,
   },
   {
-    code: 'TX-0089',
+    code: 'TX-0123',
     pin: '5678',
-    name: 'TX-0089',
+    name: 'Aboye (TX-0123)',
     plate: 'OR-3-B1904',
-    walletPointer: '$ilp.example/driver-tx0089',
-    shiftBalance: 320,
+    walletPointer: '$ilp.example/driver-tx0123',
+    shiftBalance: 55,
+  },
+  {
+    code: 'TX-0000',
+    pin: '0000',
+    name: 'Misgan (TX-0000)',
+    plate: 'OR-3-C7721',
+    walletPointer: '$ilp.example/driver-tx0000',
+    shiftBalance: 30,
   },
 ];
 
@@ -115,8 +127,8 @@ type RoutePreset = {
 };
 
 const PRESETS: RoutePreset[] = [
-  { id: 'jit-merkato', label: 'JIT → Merkato · 15 ETB', from: 'JIT Campus Gate', to: 'Merkato Terminal', fareEtb: 15, driverCode: 'TX-0142', txId: 'TXP-JM-84920' },
-  { id: 'ajip-kochi', label: 'Ajip → Kochi · 10 ETB', from: 'Ajip Roundabout', to: 'Kochi', fareEtb: 10, driverCode: 'TX-0089', txId: 'TXP-JM-84921' },
+  { id: 'jit-merkato', label: 'JIT → Merkato · 15 ETB', from: 'JIT Campus Gate', to: 'Merkato Terminal', fareEtb: 15, driverCode: 'TX-3425', txId: 'TXP-JM-84920' },
+  { id: 'ajip-kochi', label: 'Ajip → Kochi · 10 ETB', from: 'Ajip Roundabout', to: 'Kochi', fareEtb: 10, driverCode: 'TX-0123', txId: 'TXP-JM-84921' },
   { id: 'bishishe-hosp', label: 'Bishishe → Hospital · 12 ETB', from: 'Bishishe Market', to: 'JU Specialized Hospital', fareEtb: 12, driverCode: 'TX-0142', txId: 'TXP-JM-84922' },
 ];
 
@@ -148,8 +160,8 @@ export function HackathonStageKit() {
   const [hash, setHash] = useState(() => (typeof window !== 'undefined' ? window.location.hash : ''));
   const [lang, setLang] = useState<Lang>(() => detectLang());
   const [drivers, setDrivers] = useState<DriverAccount[]>(INITIAL_DRIVERS);
-  const [signedInCode, setSignedInCode] = useState<string | null>('TX-0142');
-  const [loginCode, setLoginCode] = useState('TX-0142');
+  const [signedInCode, setSignedInCode] = useState<string | null>('TX-3425');
+  const [loginCode, setLoginCode] = useState('TX-3425');
   const [loginPin, setLoginPin] = useState('1234');
   const [loginError, setLoginError] = useState('');
 
@@ -160,7 +172,7 @@ export function HackathonStageKit() {
 
   const [ussdOpen, setUssdOpen] = useState(false);
   const [ussdStep, setUssdStep] = useState<'dial' | 'confirm' | 'done'>('dial');
-  const [ussdCode, setUssdCode] = useState('*789*0142*15#');
+  const [ussdCode, setUssdCode] = useState('*789*3425*15#');
 
   const t = I18N[lang];
   const activeDriver = drivers.find((d) => d.code === signedInCode) || null;
@@ -178,12 +190,7 @@ export function HackathonStageKit() {
       ch.postMessage({ type: 'SETTLED', amount, driverCode, ts: Date.now() });
       ch.close();
     } catch {
-      // Fallback via localStorage event
-    }
-    try {
-      localStorage.setItem('taxipay_last_settled', JSON.stringify({ amount, driverCode, ts: Date.now() }));
-    } catch {
-      // Ignore storage errors
+      // Fallback
     }
   };
 
@@ -221,7 +228,7 @@ export function HackathonStageKit() {
       (d) => d.code.toUpperCase() === loginCode.trim().toUpperCase() && d.pin === loginPin.trim()
     );
     if (!match) {
-      setLoginError('Invalid Vehicle Code or PIN. Use TX-0142 (1234) or TX-0089 (5678).');
+      setLoginError('Invalid Vehicle Code or PIN. Try TX-3425 (1234), TX-0142 (1234), or TX-0123 (5678).');
       return;
     }
     setLoginError('');
@@ -235,7 +242,6 @@ export function HackathonStageKit() {
     const observer = new MutationObserver(() => setLang(detectLang()));
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
-    // Listen for cross-tab settlements so Driver screen speaks & updates live
     let ch: BroadcastChannel | null = null;
     try {
       ch = new BroadcastChannel('taxipay_ilp_sync');
@@ -249,7 +255,7 @@ export function HackathonStageKit() {
         }
       };
     } catch {
-      // Ignore if unsupported
+      // Ignore
     }
 
     const handleClick = (e: MouseEvent) => {
@@ -261,6 +267,23 @@ export function HackathonStageKit() {
       if (text === 'OM' || text.includes('Afaan')) setLang('om');
       if (text === 'አማ' || text.includes('አማርኛ')) setLang('am');
       if (text === 'EN' || text.includes('English')) setLang('en');
+
+      // Hook into the native "Sign out on this device" button so there is ONE unified sign-out flow!
+      if (text.toLowerCase().includes('sign out on this device')) {
+        e.preventDefault();
+        e.stopPropagation();
+        setSignedInCode((prev) => {
+          if (prev) setLoginCode(prev);
+          setLoginPin('');
+          return null;
+        });
+        return;
+      }
+
+      // Sync when user clicks native driver switcher pills (e.g., "TX-3425 · Muaz", "TX-0123 · Aboye")
+      if (text.includes('TX-3425')) setSignedInCode('TX-3425');
+      if (text.includes('TX-0123')) setSignedInCode('TX-0123');
+      if (text.includes('TX-0000')) setSignedInCode('TX-0000');
 
       if (text.includes('*789#')) {
         e.preventDefault();
@@ -305,13 +328,120 @@ export function HackathonStageKit() {
 
   return (
     <>
-      {/* DRIVER SESSION, SIGN-IN & ISOLATION STRIP (Cleanly placed below the sticky navbar on /#/driver) */}
-      {isDriverRoute && (
+      {/* LOCK OVERLAY WHEN DRIVER SIGNS OUT ON /#/driver */}
+      {isDriverRoute && !activeDriver && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(2, 8, 23, 0.84)',
+            backdropFilter: 'blur(8px)',
+            zIndex: 9985,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '16px',
+            fontFamily: 'system-ui, -apple-system, sans-serif',
+          }}
+        >
+          <form
+            onSubmit={handleDriverLogin}
+            style={{
+              background: '#0f172a',
+              color: '#f8fafc',
+              width: '100%',
+              maxWidth: '420px',
+              borderRadius: '20px',
+              padding: '24px',
+              border: '1px solid #334155',
+              boxShadow: '0 24px 60px rgba(0, 0, 0, 0.5)',
+            }}
+          >
+            <div style={{ fontSize: '11px', color: '#38bdf8', fontWeight: 700, letterSpacing: '0.04em' }}>
+              🔒 {t.signInSub}
+            </div>
+            <div style={{ fontSize: '20px', fontWeight: 800, margin: '6px 0 14px' }}>
+              {t.signInTitle}
+            </div>
+            <div style={{ display: 'flex', gap: '10px', marginBottom: '12px' }}>
+              <div style={{ flex: 1 }}>
+                <label style={{ display: 'block', fontSize: '11px', color: '#cbd5e1', marginBottom: '4px' }}>
+                  {t.vehicleCode}
+                </label>
+                <input
+                  value={loginCode}
+                  onChange={(e) => setLoginCode(e.target.value)}
+                  placeholder="TX-3425"
+                  style={{
+                    width: '100%',
+                    padding: '10px 12px',
+                    borderRadius: '10px',
+                    border: '1px solid #475569',
+                    background: '#1e293b',
+                    color: '#fff',
+                    fontWeight: 700,
+                  }}
+                />
+              </div>
+              <div style={{ width: '120px' }}>
+                <label style={{ display: 'block', fontSize: '11px', color: '#cbd5e1', marginBottom: '4px' }}>
+                  {t.pinLabel}
+                </label>
+                <input
+                  type="password"
+                  value={loginPin}
+                  onChange={(e) => setLoginPin(e.target.value)}
+                  placeholder="1234"
+                  style={{
+                    width: '100%',
+                    padding: '10px 12px',
+                    borderRadius: '10px',
+                    border: '1px solid #475569',
+                    background: '#1e293b',
+                    color: '#fff',
+                    fontWeight: 700,
+                  }}
+                />
+              </div>
+            </div>
+
+            {loginError && (
+              <div style={{ color: '#f87171', fontSize: '12px', marginBottom: '10px', fontWeight: 600 }}>
+                {loginError}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              style={{
+                width: '100%',
+                background: '#22c55e',
+                color: '#052e16',
+                border: 'none',
+                borderRadius: '10px',
+                padding: '11px 16px',
+                fontSize: '14px',
+                fontWeight: 800,
+                cursor: 'pointer',
+              }}
+            >
+              {t.signInBtn}
+            </button>
+
+            <div style={{ fontSize: '11.5px', color: '#94a3b8', marginTop: '12px', lineHeight: 1.4 }}>
+              Demo Accounts: <strong>TX-3425</strong> (PIN: <code>1234</code>) · <strong>TX-0123</strong> (PIN: <code>5678</code>) · <strong>TX-0142</strong> (PIN: <code>1234</code>)
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* UNIFIED DRIVER ISOLATION & VOICE CARD (Single clean card below "Sign out on this device" — no duplicate Log Out button!) */}
+      {isDriverRoute && activeDriver && (
         <div
           style={{
             maxWidth: '520px',
-            margin: '0 auto',
-            padding: '12px 16px 0',
+            margin: '0 auto 74px',
+            padding: '10px 16px 0',
             fontFamily: 'system-ui, -apple-system, sans-serif',
           }}
         >
@@ -325,193 +455,95 @@ export function HackathonStageKit() {
               boxShadow: '0 8px 20px rgba(2, 8, 23, 0.14)',
             }}
           >
-            {activeDriver ? (
-              <>
-                <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
-                  <span
-                    style={{
-                      background: 'rgba(16, 185, 129, 0.18)',
-                      color: '#34d399',
-                      fontSize: '11px',
-                      fontWeight: 700,
-                      padding: '3px 9px',
-                      borderRadius: '999px',
-                    }}
-                  >
-                    🔒 {t.scopedSession} ({activeDriver.code})
-                  </span>
+            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
+              <span
+                style={{
+                  background: 'rgba(16, 185, 129, 0.18)',
+                  color: '#34d399',
+                  fontSize: '11px',
+                  fontWeight: 700,
+                  padding: '3px 9px',
+                  borderRadius: '999px',
+                }}
+              >
+                🔒 {t.scopedSession} ({activeDriver.code})
+              </span>
 
-                  <div style={{ display: 'flex', gap: '6px' }}>
-                    <button
-                      type="button"
-                      onClick={() => speakConfirmation(15, activeDriver.code)}
-                      style={{
-                        background: '#1e293b',
-                        color: '#38bdf8',
-                        border: '1px solid #38bdf8',
-                        borderRadius: '8px',
-                        padding: '5px 9px',
-                        fontSize: '11px',
-                        fontWeight: 700,
-                        cursor: 'pointer',
-                      }}
-                    >
-                      {t.testVoice}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setLoginCode(activeDriver.code);
-                        setLoginPin('');
-                        setSignedInCode(null);
-                      }}
-                      style={{
-                        background: '#dc2626',
-                        color: '#ffffff',
-                        border: 'none',
-                        borderRadius: '8px',
-                        padding: '5px 10px',
-                        fontSize: '11px',
-                        fontWeight: 700,
-                        cursor: 'pointer',
-                      }}
-                    >
-                      {t.logOut}
-                    </button>
-                  </div>
-                </div>
+              <button
+                type="button"
+                onClick={() => speakConfirmation(15, activeDriver.code)}
+                style={{
+                  background: '#1e293b',
+                  color: '#38bdf8',
+                  border: '1px solid #38bdf8',
+                  borderRadius: '8px',
+                  padding: '5px 10px',
+                  fontSize: '11px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                {t.testVoice}
+              </button>
+            </div>
 
-                <div
-                  style={{
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    gap: '10px',
-                    background: '#1e293b',
-                    padding: '10px 12px',
-                    borderRadius: '10px',
-                    marginBottom: '8px',
-                  }}
-                >
-                  <div>
-                    <div style={{ fontSize: '10.5px', color: '#94a3b8' }}>{t.pointerLabel}</div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '3px' }}>
-                      <code style={{ color: '#38bdf8', fontWeight: 700, fontSize: '12px' }}>{activeDriver.walletPointer}</code>
-                      <button
-                        type="button"
-                        onClick={() => copyWalletPointer(activeDriver.walletPointer)}
-                        style={{
-                          background: '#0052ff',
-                          color: '#fff',
-                          border: 'none',
-                          borderRadius: '5px',
-                          padding: '2px 7px',
-                          fontSize: '10.5px',
-                          fontWeight: 700,
-                          cursor: 'pointer',
-                        }}
-                      >
-                        {copiedPointer ? t.copied : t.copy}
-                      </button>
-                    </div>
-                  </div>
-                  <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontSize: '10.5px', color: '#94a3b8' }}>{t.isolatedEarnings}</div>
-                    <div style={{ fontSize: '18px', fontWeight: 800, color: '#4ade80' }}>
-                      {activeDriver.shiftBalance}.00 ETB
-                    </div>
-                  </div>
-                </div>
-
-                <div style={{ fontSize: '10.5px', color: '#94a3b8', lineHeight: 1.35 }}>
-                  {t.isolationNote}
-                </div>
-              </>
-            ) : (
-              <form onSubmit={handleDriverLogin}>
-                <div style={{ fontSize: '10.5px', color: '#38bdf8', fontWeight: 700 }}>
-                  {t.signInSub}
-                </div>
-                <div style={{ fontSize: '16px', fontWeight: 800, margin: '3px 0 8px' }}>
-                  {t.signInTitle}
-                </div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'flex-end' }}>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '10.5px', color: '#cbd5e1', marginBottom: '2px' }}>
-                      {t.vehicleCode}
-                    </label>
-                    <input
-                      value={loginCode}
-                      onChange={(e) => setLoginCode(e.target.value)}
-                      placeholder="TX-0142"
-                      style={{
-                        padding: '7px 10px',
-                        borderRadius: '8px',
-                        border: '1px solid #475569',
-                        background: '#1e293b',
-                        color: '#fff',
-                        fontWeight: 700,
-                        width: '110px',
-                      }}
-                    />
-                  </div>
-                  <div>
-                    <label style={{ display: 'block', fontSize: '10.5px', color: '#cbd5e1', marginBottom: '2px' }}>
-                      {t.pinLabel}
-                    </label>
-                    <input
-                      type="password"
-                      value={loginPin}
-                      onChange={(e) => setLoginPin(e.target.value)}
-                      placeholder="1234"
-                      style={{
-                        padding: '7px 10px',
-                        borderRadius: '8px',
-                        border: '1px solid #475569',
-                        background: '#1e293b',
-                        color: '#fff',
-                        fontWeight: 700,
-                        width: '95px',
-                      }}
-                    />
-                  </div>
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: '10px',
+                background: '#1e293b',
+                padding: '10px 12px',
+                borderRadius: '10px',
+                marginBottom: '8px',
+              }}
+            >
+              <div>
+                <div style={{ fontSize: '10.5px', color: '#94a3b8' }}>{t.pointerLabel}</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '3px' }}>
+                  <code style={{ color: '#38bdf8', fontWeight: 700, fontSize: '12px' }}>{activeDriver.walletPointer}</code>
                   <button
-                    type="submit"
+                    type="button"
+                    onClick={() => copyWalletPointer(activeDriver.walletPointer)}
                     style={{
-                      background: '#22c55e',
-                      color: '#052e16',
+                      background: '#0052ff',
+                      color: '#fff',
                       border: 'none',
-                      borderRadius: '8px',
-                      padding: '8px 14px',
-                      fontWeight: 800,
+                      borderRadius: '5px',
+                      padding: '2px 7px',
+                      fontSize: '10.5px',
+                      fontWeight: 700,
                       cursor: 'pointer',
                     }}
                   >
-                    {t.signInBtn}
+                    {copiedPointer ? t.copied : t.copy}
                   </button>
                 </div>
-                {loginError && (
-                  <div style={{ color: '#f87171', fontSize: '11px', marginTop: '6px', fontWeight: 600 }}>
-                    {loginError}
-                  </div>
-                )}
-                <div style={{ fontSize: '10.5px', color: '#94a3b8', marginTop: '6px' }}>
-                  Demo: <strong>TX-0142</strong> (PIN: <code>1234</code>) · <strong>TX-0089</strong> (PIN: <code>5678</code>)
+              </div>
+              <div style={{ textAlign: 'right' }}>
+                <div style={{ fontSize: '10.5px', color: '#94a3b8' }}>{t.isolatedEarnings}</div>
+                <div style={{ fontSize: '18px', fontWeight: 800, color: '#4ade80' }}>
+                  {activeDriver.shiftBalance}.00 ETB
                 </div>
-              </form>
-            )}
+              </div>
+            </div>
+
+            <div style={{ fontSize: '10.5px', color: '#94a3b8', lineHeight: 1.35 }}>
+              {t.isolationNote}
+            </div>
           </div>
         </div>
       )}
 
-      {/* PASSENGER COPYABLE POINTER & CONSENT STRIP (Cleanly placed below the sticky navbar on /#/pay) */}
+      {/* PASSENGER COPYABLE POINTER & CONSENT STRIP ON /#/pay */}
       {isPayRoute && (
         <div
           style={{
             maxWidth: '520px',
-            margin: '0 auto',
-            padding: '12px 16px 0',
+            margin: '0 auto 74px',
+            padding: '10px 16px 0',
             fontFamily: 'system-ui, -apple-system, sans-serif',
           }}
         >
@@ -529,12 +561,12 @@ export function HackathonStageKit() {
             }}
           >
             <div style={{ fontSize: '11.5px', color: '#1e3a8a' }}>
-              <strong>Pointer:</strong> <code>$ilp.example/driver-tx0142</code>
+              <strong>Pointer:</strong> <code>$ilp.interledger-test.dev/muaz</code>
             </div>
             <div style={{ display: 'flex', gap: '6px' }}>
               <button
                 type="button"
-                onClick={() => copyWalletPointer('$ilp.example/driver-tx0142')}
+                onClick={() => copyWalletPointer('$ilp.interledger-test.dev/muaz')}
                 style={{
                   background: '#ffffff',
                   color: '#0052ff',
@@ -720,11 +752,15 @@ export function HackathonStageKit() {
                 <span style={{ color: '#475569' }}>Receiver Wallet Address:</span>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <strong style={{ color: '#0f172a' }}>
-                    $ilp.example/driver-{activePreset.driverCode.toLowerCase()}
+                    {drivers.find((d) => d.code === activePreset.driverCode)?.walletPointer || '$ilp.interledger-test.dev/muaz'}
                   </strong>
                   <button
                     type="button"
-                    onClick={() => copyWalletPointer(`$ilp.example/driver-${activePreset.driverCode.toLowerCase()}`)}
+                    onClick={() =>
+                      copyWalletPointer(
+                        drivers.find((d) => d.code === activePreset.driverCode)?.walletPointer || '$ilp.interledger-test.dev/muaz'
+                      )
+                    }
                     style={{
                       background: '#e2e8f0',
                       border: 'none',
@@ -914,8 +950,8 @@ export function HackathonStageKit() {
               {ussdStep === 'confirm' && (
                 <>
                   <div>
-                    <div>Pay 15.00 ETB to Driver TX-0142</div>
-                    <div>Plate: OR-3-A4812 (Example)</div>
+                    <div>Pay 15.00 ETB to Driver TX-3425</div>
+                    <div>Plate: 3-A 83425 (Example)</div>
                     <div style={{ marginTop: '8px' }}>1. Confirm via Wallet A</div>
                     <div>2. Cancel</div>
                   </div>
@@ -928,7 +964,7 @@ export function HackathonStageKit() {
                   <div>
                     <div>✓ SMS Receipt (Simulated)</div>
                     <div style={{ marginTop: '6px' }}>
-                      Paid 15.00 ETB to TX-0142. Ref: USSD-789-410. Driver notified via SMS.
+                      Paid 15.00 ETB to TX-3425. Ref: USSD-789-410. Driver notified via SMS.
                     </div>
                   </div>
                   <div style={{ fontSize: '11.5px' }}>Settled to Wallet B</div>
@@ -958,7 +994,7 @@ export function HackathonStageKit() {
                   type="button"
                   onClick={() => {
                     if (ussdStep === 'confirm') {
-                      speakConfirmation(15, 'TX-0142');
+                      speakConfirmation(15, 'TX-3425');
                     }
                     setUssdStep(ussdStep === 'dial' ? 'confirm' : 'done');
                   }}
