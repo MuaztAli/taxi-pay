@@ -14,6 +14,9 @@ function playPaymentChime() {
     const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
     if (!AudioCtx) return
     const ctx = new AudioCtx()
+    if (ctx.state === 'suspended') {
+      void ctx.resume()
+    }
     const now = ctx.currentTime
     const notes = [880, 1318.5]
     notes.forEach((freq, idx) => {
@@ -279,6 +282,15 @@ function Dashboard() {
               <Button variant="light" icon="qr" to="/driver/qr">{t.driver.showQr}</Button>
               <Button variant="ghost" icon="print" to="/driver/sticker">{t.driver.sticker}</Button>
             <Button variant="ghost" onClick={exportShiftCsv}>Export Shift CSV</Button>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              playPaymentChime()
+              showSystemNotification('TaxiPay · +15.00 ETB', 'Sound & notification test')
+            }}
+          >
+            Test sound
+          </Button>
             </div>
           </section>
 
