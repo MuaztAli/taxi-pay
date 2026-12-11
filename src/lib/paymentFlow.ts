@@ -129,25 +129,39 @@ const DEFAULT_BALANCES: Record<SenderWalletId, number> = {
   'wallet-b': 20000,
 }
 
-export function getWalletBalances(): Record<SenderWalletId, number> {
+export function getWalletBalances(txs?: Array<{ status: string; example?: boolean; senderWallet?: string; debitMinor?: number }>): Record<SenderWalletId, number> {
+  let baseA = 20000
+  let baseB = 20000
   try {
-    if (typeof localStorage === 'undefined') return { ...DEFAULT_BALANCES }
-    const raw = localStorage.getItem(BAL_KEY)
-    if (!raw) return { ...DEFAULT_BALANCES }
-    const parsed = JSON.parse(raw) as Partial<Record<SenderWalletId, number>>
-    return {
-      'wallet-a': typeof parsed['wallet-a'] === 'number' ? parsed['wallet-a'] : 20000,
-      'wallet-b': typeof parsed['wallet-b'] === 'number' ? parsed['wallet-b'] : 20000,
+    if (typeof localStorage !== 'undefined') {
+      const raw = localStorage.getItem(BAL_KEY)
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<Record<SenderWalletId, number>>
+        if (typeof parsed['wallet-a'] === 'number') baseA = parsed['wallet-a']
+        if (typeof parsed['wallet-b'] === 'number') baseB = parsed['wallet-b']
+      }
     }
   } catch {
-    return { ...DEFAULT_BALANCES }
+    // ignore
   }
+  if (Array.isArray(txs)) {
+    const resetAt = Number((typeof localStorage !== 'undefined' && localStorage.getItem('taxipay.walletResetAt')) || 0)
+    for (const tx of txs) {
+      const createdAt = Number((tx as { createdAt?: number }).createdAt ?? 0)
+      if (!tx.example && tx.status === 'completed' && createdAt >= resetAt) {
+        const amt = Number(tx.debitMinor ?? 0)
+        if (tx.senderWallet === 'Wallet B') baseB = Math.max(0, baseB - amt)
+        else baseA = Math.max(0, baseA - amt)
+      }
+    }
+  }
+  return { 'wallet-a': baseA, 'wallet-b': baseB }
 }
 
 export function resetWalletBalances(): Record<SenderWalletId, number> {
   try {
     if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(BAL_KEY, JSON.stringify(DEFAULT_BALANCES))
+      localStorage.setItem(BAL_KEY, JSON.stringify(DEFAULT_BALANCES)); localStorage.setItem('taxipay.walletResetAt', String(Date.now()))
     }
   } catch {
     // ignore
@@ -155,22 +169,9 @@ export function resetWalletBalances(): Record<SenderWalletId, number> {
   return { ...DEFAULT_BALANCES }
 }
 
-function deductWalletBalance(walletId: SenderWalletId, minor: number) {
-  try {
-    if (typeof localStorage === 'undefined') return
-    const cur = getWalletBalances()
-    cur[walletId] = Math.max(0, (cur[walletId] ?? 20000) - minor)
-    localStorage.setItem(BAL_KEY, JSON.stringify(cur))
-  } catch {
-    // ignore
-  }
-}
 
 export function transactionFromDraft(d: Draft, driver: Driver, status: Transaction['status'], id = crypto.randomUUID()): Transaction {
   const q = d.quote!
-  if (status === 'completed') {
-    deductWalletBalance(d.walletId, q.debitAmount.value)
-  }
   return {
     id,
     ref: newRef(),
