@@ -164,7 +164,7 @@ export const am: Dict = {
     codeLabel: 'የታክሲ ኮድ',
     codePlaceholder: 'TX-0142',
     find: 'ታክሲውን ፈልግ',
-    examples: 'ወይም የምሳሌ ታክሲ ይሞክሩ',
+    examples: 'የቅርብ ጊዜ ታክሲዎች', // 'ወይም የምሳሌ ታክሲ ይሞክሩ',
   },
   verify: {
     title: 'ታክሲውን ያረጋግጡ',

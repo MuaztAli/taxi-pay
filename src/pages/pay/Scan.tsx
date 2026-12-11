@@ -6,7 +6,7 @@ import { parseScanned } from '../../lib/qr'
 import { findDriver, getState } from '../../lib/store'
 import { AppBar, AppScreen } from '../../components/chrome'
 import { Icon } from '../../components/Icon'
-import { Button, ExampleTag, Plate } from '../../components/ui'
+import { Button, Plate } from '../../components/ui'
 
 type Detector = { detect: (src: CanvasImageSource) => Promise<{ rawValue: string }[]> }
 type DetectorCtor = new (opts: { formats: string[] }) => Detector
@@ -124,24 +124,56 @@ export function ScanPage() {
           {error && <p id="scan-err" className="scan__error" role="alert"><Icon name="alert" size={15} />{error}</p>}
         </form>
 
-        <div className="scan__examples">
-          <p className="scan__label">{t.scan.examples}</p>
-          <ul>
-            {allDrivers(state).map((d) => (
-              <li key={d.id}>
-                <button type="button" className="example-taxi" onClick={() => go(d.code)}>
-                  <Icon name={d.vehicle} size={20} />
-                  <span className="example-taxi__text">
-                    <span>{d.code} {d.example && <ExampleTag />}</span>
-                    <span className="example-taxi__name">{d.name}</span>
-                  </span>
-                  <Plate plate={d.plate} size="s" />
-                  <Icon name="chevronRight" size={18} />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
+        {(() => {
+          const all = allDrivers(state);
+          const q = code.trim().toLowerCase();
+          const recentIds: string[] = [];
+          for (const tx of state.transactions || []) {
+            if (tx.driverId && !recentIds.includes(tx.driverId)) {
+              recentIds.push(tx.driverId);
+            }
+          }
+          const recentDrivers = recentIds
+            .map((id) => all.find((d) => d.id === id))
+            .filter((d): d is NonNullable<typeof d> => Boolean(d));
+          const displayedDrivers = q
+            ? all.filter(
+                (d) =>
+                  d.code.toLowerCase().includes(q) ||
+                  d.name.toLowerCase().includes(q) ||
+                  d.plate.toLowerCase().includes(q)
+              )
+            : recentDrivers;
+
+          return (
+            <div className="scan__examples">
+              <p className="scan__label">{t.scan.examples}</p>
+              {displayedDrivers.length > 0 ? (
+                <ul>
+                  {displayedDrivers.map((d) => (
+                    <li key={d.id}>
+                      <button type="button" className="example-taxi" onClick={() => go(d.code)}>
+                        <Icon name={d.vehicle} size={20} />
+                        <span className="example-taxi__text">
+                          <span>{d.code}</span>
+                          <span className="example-taxi__name">{d.name}</span>
+                        </span>
+                        <Plate plate={d.plate} size="s" />
+                        <Icon name="chevronRight" size={18} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="scan__hint" style={{ marginTop: "6px" }}>
+                  {q
+                    ? "No matching taxi found — check the TX code or plate."
+                    : "No recent taxis yet — scan a QR code or enter a TX code above."}
+                </p>
+              )}
+            </div>
+          );
+        })()}
       </div>
     </AppScreen>
   )

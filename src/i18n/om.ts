@@ -164,7 +164,7 @@ export const om: Dict = {
     codeLabel: 'Koodii taaksii',
     codePlaceholder: 'TX-0142',
     find: 'Taaksii barbaadi',
-    examples: 'Ykn taaksii fakkeenyaa yaali',
+    examples: 'Taaksiiwwan dhihoo', // 'Ykn taaksii fakkeenyaa yaali',
   },
   verify: {
     title: 'Taaksii ilaali',

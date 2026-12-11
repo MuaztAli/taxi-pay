@@ -161,7 +161,7 @@ export const en = {
     codeLabel: 'Taxi code',
     codePlaceholder: 'TX-0142',
     find: 'Find taxi',
-    examples: 'Or try an example taxi',
+    examples: 'Recent taxis',
   },
   verify: {
     title: 'Check the taxi',
