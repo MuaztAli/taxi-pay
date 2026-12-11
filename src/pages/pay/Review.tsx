@@ -25,9 +25,10 @@ function useCountdown(until?: number) {
 }
 
 export function ReviewPage({ driverId }: { driverId: string }) {
-  const [balances, setBalances] = useState(() => getWalletBalances(state.transactions))
+  const [balances, setBalances] = useState(() => walletBalances)
   const t = useT()
   const state = useAppState()
+  const walletBalances = getWalletBalances(state.transactions)
   const drivers = useMemo(() => allDrivers(state), [state])
   const driver = drivers.find((d) => d.id === driverId)
   const draft = useDraft()

@@ -15,6 +15,7 @@ export function ResultPage({ txId }: { txId: string }) {
   const t = useT()
   const lang = useLang()
   const state = useAppState()
+  const walletBalances = getWalletBalances(state.transactions)
   const draft = useDraft()
   const tx = state.transactions.find((x) => x.id === txId)
   const driver = useMemo(() => (tx ? allDrivers(state).find((d) => d.id === tx.driverId) : undefined), [state, tx])
@@ -123,7 +124,7 @@ export function ResultPage({ txId }: { txId: string }) {
           </p>
           </section>
           <div style={{ marginTop: "12px", padding: "10px 12px", borderRadius: "12px", background: "rgba(15, 23, 42, 0.04)", fontSize: "12px", lineHeight: 1.45 }}>
-            Remaining {tx.senderWallet} balance: <strong>ETB {((getWalletBalances(state.transactions)[tx.senderWallet === 'Wallet B' ? 'wallet-b' : 'wallet-a'] ?? 20000) / 100).toFixed(2)}</strong> · <strong>Open Payments Non-Custodial Settlement:</strong> Direct Wallet A → Wallet B grant over Interledger. TaxiPay held <strong>ETB 0.00</strong>.
+            Remaining {tx.senderWallet} balance: <strong>ETB {((walletBalances[tx.senderWallet === 'Wallet B' ? 'wallet-b' : 'wallet-a'] ?? 20000) / 100).toFixed(2)}</strong> · <strong>Open Payments Non-Custodial Settlement:</strong> Direct Wallet A → Wallet B grant over Interledger. TaxiPay held <strong>ETB 0.00</strong>.
           </div>
           {sameDraft?.quote && (
             <details className="tech">
