@@ -360,6 +360,8 @@ export function HackathonStageKit() {
   const [ussdAmount, setUssdAmount] = useState(15);
   const [ussdWallet, setUssdWallet] = useState<'Wallet A' | 'Wallet B'>('Wallet A');
   const [ussdError, setUssdError] = useState('');
+  const [phoneTab, setPhoneTab] = useState<'keypad' | 'recents' | 'contacts'>('keypad');
+  const [callBanner, setCallBanner] = useState('');
 
   const t = I18N[lang];
   const activeDriver = drivers.find((d) => d.code === signedInCode) || null;
@@ -1265,6 +1267,8 @@ export function HackathonStageKit() {
           setUssdStep('home');
           setUssdCode('');
           setUssdError('');
+          setCallBanner('');
+          setPhoneTab('keypad');
         };
 
         const handleUssdSend = () => {
@@ -1272,6 +1276,7 @@ export function HackathonStageKit() {
           setUssdError('');
 
           if (ussdStep === 'dial') {
+            setCallBanner('');
             if (val === '*789#') {
               setUssdStep('menu');
               setUssdCode('');
@@ -1285,7 +1290,12 @@ export function HackathonStageKit() {
               setUssdCode('');
               return;
             }
-            setUssdError(lang === 'om' ? 'Koodii *789# bilbili' : lang === 'am' ? '*789# ይደውሉ' : 'Dial *789# to launch menu');
+            if (!val) return;
+            if (val.startsWith('*') && val.endsWith('#')) {
+              setUssdError('Connection problem or invalid MMI code.');
+              return;
+            }
+            setCallBanner(`Calling ${val} via Ethio telecom...`);
             return;
           }
 
@@ -1415,19 +1425,16 @@ export function HackathonStageKit() {
                     <div style={{ fontSize: '12px', fontWeight: 600, opacity: 0.75 }}>Jimma · Offline GSM Mode</div>
                     <div
                       style={{
-                        marginTop: '16px',
-                        background: 'rgba(255,255,255,0.72)',
+                        marginTop: '14px',
+                        background: 'rgba(255,255,255,0.75)',
                         borderRadius: '14px',
                         padding: '10px 12px',
                         fontSize: '12px',
                         fontWeight: 600,
                       }}
                     >
-                      {lang === 'om'
-                        ? 'Bilbila idilee irra jirta. TaxiPay Jimma banuuf mallattoo 📞 Phone tuqiitii *789# bilbili.'
-                        : lang === 'am'
-                        ? 'መደበኛ ስልክ ላይ ነዎት። ታክሲፔይን ለመክፈት 📞 Phone ነክተው *789# ይደውሉ።'
-                        : 'You are on a standard phone. Tap 📞 Phone below and dial *789# to open TaxiPay.'}
+                      <div>Ethio telecom · SIM 1 Ready</div>
+                      <div style={{ fontSize: '11px', opacity: 0.75, marginTop: '2px' }}>No internet connection</div>
                     </div>
                   </div>
 
@@ -1508,16 +1515,89 @@ export function HackathonStageKit() {
                 }}
               >
                 {ussdStep === 'dial' && (
-                  <div style={{ textAlign: 'center', paddingTop: '6px' }}>
-                    <div style={{ fontSize: '11px', opacity: 0.75, letterSpacing: '0.06em' }}>
-                      {lang === 'om' ? 'BILBILA IDILEE · PHONE DIALER' : lang === 'am' ? 'መደበኛ ስልክ · PHONE DIALER' : 'STANDARD PHONE DIALER'}
+                  <div>
+                    <div style={{ display: 'flex', gap: '4px', marginBottom: '8px', borderBottom: '1px solid rgba(26,46,5,0.25)', paddingBottom: '6px' }}>
+                      {(['keypad', 'recents', 'contacts'] as const).map((tab) => (
+                        <button
+                          key={tab}
+                          type="button"
+                          onClick={() => { setPhoneTab(tab); setUssdError(''); setCallBanner(''); }}
+                          style={{
+                            flex: 1,
+                            background: phoneTab === tab ? '#1a2e05' : 'transparent',
+                            color: phoneTab === tab ? '#ecfccb' : '#1a2e05',
+                            border: 'none',
+                            borderRadius: '6px',
+                            padding: '4px 0',
+                            fontSize: '11px',
+                            fontWeight: 800,
+                            textTransform: 'capitalize',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {tab}
+                        </button>
+                      ))}
                     </div>
-                    <div style={{ marginTop: '10px', fontSize: '13px', fontWeight: 700 }}>
-                      {lang === 'om' ? 'Kaffaltii TaxiPay Jimmaaf *789# bilbili' : lang === 'am' ? 'ለታክሲፔይ ጅማ *789# ይደውሉ' : 'Dial *789# to launch TaxiPay Jimma'}
-                    </div>
-                    <div style={{ marginTop: '8px', fontSize: '11px', opacity: 0.8 }}>
-                      {lang === 'om' ? 'Lakkoofsa gadii tuqiitii Call (Send) jedhi' : lang === 'am' ? 'ከታች ያሉትን ቁጥሮች ተጭነው ይደውሉ' : 'Tap keys below then press Call'}
-                    </div>
+
+                    {phoneTab === 'keypad' && (
+                      <div style={{ textAlign: 'center', paddingTop: '8px' }}>
+                        <div style={{ fontSize: '11px', opacity: 0.75 }}>Ethio telecom · Voice &amp; USSD</div>
+                        {callBanner ? (
+                          <div style={{ marginTop: '8px', padding: '6px', background: '#bef264', borderRadius: '6px', fontSize: '12px' }}>
+                            {callBanner}
+                          </div>
+                        ) : (
+                          <div style={{ marginTop: '10px', fontSize: '12px', opacity: 0.7 }}>
+                            Enter number or USSD code
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {phoneTab === 'recents' && (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px' }}>
+                        {[
+                          { name: 'Adil Abde', num: '0917 44 21 09', time: 'Today, 2:14 PM' },
+                          { name: 'Chara Tolosa', num: '0911 82 50 31', time: 'Today, 11:05 AM' },
+                          { name: 'Ethio telecom', num: '994', time: 'Yesterday' },
+                        ].map((item) => (
+                          <div
+                            key={item.num}
+                            onClick={() => { setUssdCode(item.num.replace(/\s+/g, '')); setPhoneTab('keypad'); }}
+                            style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '5px 6px', background: '#ecfccb', borderRadius: '6px', cursor: 'pointer' }}
+                          >
+                            <div>
+                              <div style={{ fontWeight: 800 }}>{item.name}</div>
+                              <div style={{ fontSize: '10.5px', opacity: 0.75 }}>{item.num} · {item.time}</div>
+                            </div>
+                            <span>📞</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {phoneTab === 'contacts' && (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px' }}>
+                        {[
+                          { name: 'Adil Abde (JIT)', num: '0917442109' },
+                          { name: 'Chara Tolosa', num: '0911825031' },
+                          { name: 'Abduselam M.', num: '0922319044' },
+                        ].map((c) => (
+                          <div
+                            key={c.num}
+                            onClick={() => { setUssdCode(c.num); setPhoneTab('keypad'); }}
+                            style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '5px 6px', background: '#ecfccb', borderRadius: '6px', cursor: 'pointer' }}
+                          >
+                            <div>
+                              <div style={{ fontWeight: 800 }}>{c.name}</div>
+                              <div style={{ fontSize: '10.5px', opacity: 0.75 }}>{c.num}</div>
+                            </div>
+                            <span>📞</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 )}
 
@@ -1609,7 +1689,7 @@ export function HackathonStageKit() {
                     type="tel"
                     inputMode="numeric"
                     value={ussdCode}
-                    placeholder={ussdStep === 'dial' ? 'e.g. *789#' : 'Reply...'}
+                    placeholder={ussdStep === 'dial' ? '' : 'Reply...'}
                     onChange={(e) => {
                       setUssdError('');
                       setUssdCode(e.target.value);
