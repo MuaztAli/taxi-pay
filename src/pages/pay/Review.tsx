@@ -25,7 +25,6 @@ function useCountdown(until?: number) {
 }
 
 export function ReviewPage({ driverId }: { driverId: string }) {
-  const [balances, setBalances] = useState(() => walletBalances)
   const t = useT()
   const state = useAppState()
   const walletBalances = getWalletBalances(state.transactions)
@@ -71,10 +70,10 @@ export function ReviewPage({ driverId }: { driverId: string }) {
           <fieldset className="group">
             <legend className="group__title">{t.review.payWith}</legend>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '13px', marginBottom: '8px', color: '#94a3b8' }}>
-          <span>{senderWallet(draft.walletId).label} balance: <strong style={{ color: '#10b981' }}>ETB {((balances[draft.walletId] ?? 20000) / 100).toFixed(2)}</strong></span>
+          <span>{senderWallet(draft.walletId).label} balance: <strong style={{ color: '#10b981' }}>ETB {((walletBalances[draft.walletId] ?? 20000) / 100).toFixed(2)}</strong></span>
           <button
             type="button"
-            onClick={() => setBalances(resetWalletBalances())}
+            onClick={() => { resetWalletBalances(); window.location.reload() }}
             style={{ background: 'transparent', border: '1px solid rgba(148,163,184,0.35)', color: '#cbd5e1', borderRadius: '8px', padding: '2px 8px', fontSize: '11px', cursor: 'pointer' }}
           >
             Reset ETB 200
