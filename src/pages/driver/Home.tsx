@@ -9,6 +9,42 @@ import { Icon } from '../../components/Icon'
 import { Mark } from '../../components/Brand'
 import { Button, ExampleTag, Plate, SimulatedTag, StatusBadge } from '../../components/ui'
 
+function playPaymentChime() {
+  try {
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+    if (!AudioCtx) return
+    const ctx = new AudioCtx()
+    const now = ctx.currentTime
+    const notes = [880, 1318.5]
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator()
+      const gain = ctx.createGain()
+      osc.type = 'sine'
+      osc.frequency.setValueAtTime(freq, now + idx * 0.14)
+      gain.gain.setValueAtTime(0.001, now + idx * 0.14)
+      gain.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.14 + 0.02)
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.34)
+      osc.connect(gain)
+      gain.connect(ctx.destination)
+      osc.start(now + idx * 0.14)
+      osc.stop(now + idx * 0.14 + 0.36)
+    })
+  } catch {
+    // Audio blocked before user interaction
+  }
+}
+
+function showSystemNotification(title: string, body: string) {
+  try {
+    if (typeof window === 'undefined' || !('Notification' in window)) return
+    if (Notification.permission === 'granted') {
+      new Notification(title, { body, tag: 'taxipay-payment' })
+    }
+  } catch {
+    // Ignore on unsupported mobile webviews
+  }
+}
+
 export function DriverHome() {
   const state = useAppState()
   const driver = currentDriver(state)
@@ -81,10 +117,11 @@ function Dashboard() {
 
   useEffect(() => {
     void syncFromBackend()
+    if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'default') {
+      void Notification.requestPermission().catch(() => {})
+    }
     const timer = window.setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        void syncFromBackend()
-      }
+      void syncFromBackend()
     }, 2500)
     return () => window.clearInterval(timer)
   }, [])
@@ -120,6 +157,11 @@ function Dashboard() {
             window.speechSynthesis.cancel()
             const etb = (n.receiveMinor / 100).toFixed(2)
         setIncomingBanner({ id: n.id, etb, wallet: n.senderWallet || 'Wallet A' })
+        playPaymentChime()
+        showSystemNotification(
+          `TaxiPay · +${etb} ETB`,
+          `Payment received from ${n.senderWallet || 'Passenger'}`
+        )
         window.setTimeout(() => {
           setIncomingBanner((cur) => (cur?.id === n.id ? null : cur))
         }, 6500)
