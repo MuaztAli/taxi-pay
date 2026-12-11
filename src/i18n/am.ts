@@ -183,7 +183,7 @@ export const am: Dict = {
     youPay: 'የሚከፍሉት',
     driverGets: 'አሽከርካሪው የሚቀበለው',
     fee: 'የአገልግሎት ክፍያ',
-    feeExample: 'የአገልግሎት ክፍያ (ምሳሌ)',
+    feeExample: 'የፓይለት ክፍያ',
     quoteFrom: 'ከ{wallet} የቀረበ ዋጋ',
     expiresIn: 'ለ{time} ይሰራል',
     expired: 'ይህ የዋጋ ጥቅስ ጊዜው አልፎበታል።',
