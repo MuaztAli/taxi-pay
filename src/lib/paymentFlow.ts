@@ -123,8 +123,54 @@ export async function runPayment(d: Draft, deps: RunDeps): Promise<RunResult> {
 let refSeq = Math.floor(Math.random() * 9000) + 1000
 export const newRef = () => `TP-SIM-${(refSeq++).toString().padStart(4, '0')}`
 
+const BAL_KEY = 'taxipay.walletBalances.v1'
+const DEFAULT_BALANCES: Record<SenderWalletId, number> = {
+  'wallet-a': 20000,
+  'wallet-b': 20000,
+}
+
+export function getWalletBalances(): Record<SenderWalletId, number> {
+  try {
+    if (typeof localStorage === 'undefined') return { ...DEFAULT_BALANCES }
+    const raw = localStorage.getItem(BAL_KEY)
+    if (!raw) return { ...DEFAULT_BALANCES }
+    const parsed = JSON.parse(raw) as Partial<Record<SenderWalletId, number>>
+    return {
+      'wallet-a': typeof parsed['wallet-a'] === 'number' ? parsed['wallet-a'] : 20000,
+      'wallet-b': typeof parsed['wallet-b'] === 'number' ? parsed['wallet-b'] : 20000,
+    }
+  } catch {
+    return { ...DEFAULT_BALANCES }
+  }
+}
+
+export function resetWalletBalances(): Record<SenderWalletId, number> {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(BAL_KEY, JSON.stringify(DEFAULT_BALANCES))
+    }
+  } catch {
+    // ignore
+  }
+  return { ...DEFAULT_BALANCES }
+}
+
+function deductWalletBalance(walletId: SenderWalletId, minor: number) {
+  try {
+    if (typeof localStorage === 'undefined') return
+    const cur = getWalletBalances()
+    cur[walletId] = Math.max(0, (cur[walletId] ?? 20000) - minor)
+    localStorage.setItem(BAL_KEY, JSON.stringify(cur))
+  } catch {
+    // ignore
+  }
+}
+
 export function transactionFromDraft(d: Draft, driver: Driver, status: Transaction['status'], id = crypto.randomUUID()): Transaction {
   const q = d.quote!
+  if (status === 'completed') {
+    deductWalletBalance(d.walletId, q.debitAmount.value)
+  }
   return {
     id,
     ref: newRef(),
