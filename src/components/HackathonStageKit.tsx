@@ -256,6 +256,14 @@ export function HackathonStageKit() {
 
   // Open Payments Interactive Consent & Copyable Wallet State
   const [activePreset, setActivePreset] = useState<RoutePreset | null>(null);
+  const [driverLookupQuery, setDriverLookupQuery] = useState("");
+  const maskWalletPointer = (ptr: string) => {
+    const clean = (ptr || "$ilp.interledger-test.dev/muaz").trim();
+    const slashIdx = clean.lastIndexOf("/");
+    const handle = slashIdx >= 0 ? clean.slice(slashIdx + 1) : clean;
+    const prefix = clean.startsWith("https://") ? "https://•••/" : "$ilp.•••/";
+    return `${prefix}${handle || "driver"}`;
+  };
   const [consentGranted, setConsentGranted] = useState(false);
   const [settled, setSettled] = useState(false)
 
@@ -1019,123 +1027,64 @@ export function HackathonStageKit() {
         </div>
       )}
 
-      {/* PASSENGER COPYABLE POINTER & CONSENT STRIP ON /#/pay */}
+      {/* PASSENGER MASKED DRIVER & LOOKUP STRIP ON /#/pay */}
       {isPayRoute && (
-        <div
-          style={{
-            maxWidth: '520px',
-            margin: '0 auto 74px',
-            padding: '10px 16px 0',
-            fontFamily: 'system-ui, -apple-system, sans-serif',
-          }}
-        >
-          <div
-            style={{
-              background: '#eff6ff',
-              border: '1px solid #93c5fd',
-              borderRadius: '14px',
-              padding: '10px 12px',
-              display: 'flex',
-              flexWrap: 'wrap',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              gap: '8px',
-            }}
-          >
-            <div style={{ fontSize: '11.5px', color: '#1e3a8a' }}>
-              <strong>Pointer:</strong>{' '}
-              <code>{activeDriver ? activeDriver.walletPointer : '$ilp.interledger-test.dev/muaz'}</code>
+        <div style={{ maxWidth: "520px", margin: "0 auto 74px", padding: "10px 16px 0", fontFamily: "system-ui, -apple-system, sans-serif" }}>
+          <div style={{ background: "#eff6ff", border: "1px solid #93c5fd", borderRadius: "14px", padding: "12px", display: "flex", flexDirection: "column", gap: "10px" }}>
+            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
+              <div style={{ fontSize: "12px", color: "#1e3a8a" }}>
+                <strong>Verified Driver:</strong>{" "}
+                <span style={{ fontWeight: 700 }}>
+                  {activeDriver ? `${activeDriver.name} • ${activeDriver.code}` : "Muaz • TX-3425"}
+                </span>{" "}
+                <code style={{ background: "#dbeafe", padding: "2px 6px", borderRadius: "6px", fontSize: "11px" }}>
+                  {maskWalletPointer(activeDriver ? activeDriver.walletPointer : "$ilp.interledger-test.dev/muaz")}
+                </code>
+              </div>
+              <div style={{ display: "flex", gap: "6px" }}>
+                <button type="button" onClick={() => copyWalletPointer(activeDriver ? activeDriver.walletPointer : "$ilp.interledger-test.dev/muaz")} style={{ background: "#ffffff", color: "#0052ff", border: "1px solid #0052ff", borderRadius: "7px", padding: "5px 9px", fontSize: "11px", fontWeight: 700, cursor: "pointer" }}>
+                  {copiedPointer ? t.copied : t.copy}
+                </button>
+                <button type="button" onClick={() => openOpenPaymentsFlow(PRESETS[0], true)} style={{ background: "#0052ff", color: "#ffffff", border: "none", borderRadius: "7px", padding: "5px 10px", fontSize: "11px", fontWeight: 700, cursor: "pointer" }}>
+                  GNAP Consent →
+                </button>
+              </div>
             </div>
-            <div style={{ display: 'flex', gap: '6px' }}>
-              <button
-                type="button"
-                onClick={() =>
-                  copyWalletPointer(activeDriver ? activeDriver.walletPointer : '$ilp.interledger-test.dev/muaz')
-                }
-                style={{
-                  background: '#ffffff',
-                  color: '#0052ff',
-                  border: '1px solid #0052ff',
-                  borderRadius: '7px',
-                  padding: '5px 9px',
-                  fontSize: '11px',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                }}
-              >
-                {copiedPointer ? t.copied : t.copy}
-              </button>
-              <button
-                type="button"
-                onClick={() => openOpenPaymentsFlow(PRESETS[0], true)}
-                style={{
-                  background: '#0052ff',
-                  color: '#ffffff',
-                  border: 'none',
-                  borderRadius: '7px',
-                  padding: '5px 10px',
-                  fontSize: '11px',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                }}
-              >
-                GNAP Consent →
-              </button>
+            <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+              <input
+                type="text"
+                value={driverLookupQuery}
+                onChange={(e) => setDriverLookupQuery(e.target.value)}
+                placeholder="Search recent driver by name or TX code (e.g. Muaz, TX-3425)..."
+                style={{ width: "100%", boxSizing: "border-box", padding: "8px 10px", borderRadius: "8px", border: "1px solid #bfdbfe", background: "#ffffff", color: "#0f172a", fontSize: "12px" }}
+              />
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", alignItems: "center" }}>
+                <span style={{ fontSize: "11px", fontWeight: 700, color: "#475569" }}>Recent:</span>
+                {drivers
+                  .filter((d) => {
+                    const q = driverLookupQuery.trim().toLowerCase();
+                    if (!q) return true;
+                    return d.name.toLowerCase().includes(q) || d.code.toLowerCase().includes(q) || d.plate.toLowerCase().includes(q);
+                  })
+                  .slice(0, 5)
+                  .map((d) => {
+                    const isSelected = (activeDriver ? activeDriver.code : "TX-3425") === d.code;
+                    return (
+                      <button
+                        key={d.code}
+                        type="button"
+                        onClick={() => { updateSession(d.code); setDriverLookupQuery(""); }}
+                        style={{ padding: "4px 9px", borderRadius: "999px", border: isSelected ? "1.5px solid #0052ff" : "1px solid #cbd5e1", background: isSelected ? "#dbeafe" : "#ffffff", color: isSelected ? "#1e40af" : "#334155", fontSize: "11px", fontWeight: 700, cursor: "pointer" }}
+                      >
+                        {d.name} · {d.code} ({maskWalletPointer(d.walletPointer)})
+                      </button>
+                    );
+                  })}
+              </div>
             </div>
           </div>
         </div>
       )}
-
-      {/* Floating Bottom-Right Quick Triggers */}
-      <div
-        style={{
-          position: 'fixed',
-          bottom: '14px',
-          right: '14px',
-          zIndex: 9990,
-          display: 'flex',
-          gap: '8px',
-          alignItems: 'center',
-        }}
-      >
-        <button
-          type="button"
-          onClick={() => {
-            setUssdStep('dial');
-            setUssdOpen(true);
-          }}
-          style={{
-            background: '#0f172a',
-            color: '#f8fafc',
-            border: '1px solid rgba(255,255,255,0.25)',
-            borderRadius: '999px',
-            padding: '8px 13px',
-            fontSize: '12px',
-            fontWeight: 700,
-            cursor: 'pointer',
-            boxShadow: '0 8px 20px rgba(0,0,0,0.28)',
-          }}
-        >
-          *789# USSD
-        </button>
-        <button
-          type="button"
-          onClick={() => openOpenPaymentsFlow(PRESETS[0], true)}
-          style={{
-            background: '#0052ff',
-            color: '#ffffff',
-            border: '1px solid rgba(255,255,255,0.3)',
-            borderRadius: '999px',
-            padding: '8px 15px',
-            fontSize: '12px',
-            fontWeight: 700,
-            cursor: 'pointer',
-            boxShadow: '0 8px 20px rgba(0,82,255,0.4)',
-          }}
-        >
-          ⚡ Open Payments Demo
-        </button>
-      </div>
 
       {/* INTERACTIVE OPEN PAYMENTS CONSENT + VOICE MODAL */}
       {activePreset && (
@@ -1237,7 +1186,7 @@ export function HackathonStageKit() {
                 <span style={{ color: '#475569' }}>Receiver Wallet Address:</span>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <strong style={{ color: '#0f172a' }}>
-                    {drivers.find((d) => d.code === activePreset.driverCode)?.walletPointer || '$ilp.interledger-test.dev/muaz'}
+                    {(() => { const drv = drivers.find((d) => d.code === activePreset.driverCode); const ptr = drv?.walletPointer || '$ilp.interledger-test.dev/muaz'; return `${drv ? drv.name + ' (' + drv.code + ') · ' : ''}${maskWalletPointer(ptr)}`; })()}
                   </strong>
                   <button
                     type="button"
