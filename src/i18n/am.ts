@@ -52,7 +52,7 @@ export const am: Dict = {
     lead: 'በጅማ ውስጥ ባለ ማንኛውም ሚኒባስ ወይም ባጃጅ ላይ ያለውን ኮድ ይቃኙ እና ከዋሌትዎ ወደ አሽከርካሪው ዋሌት ይክፈሉ፤ የተለያዩ አቅራቢዎችን ብትጠቀሙም እንኳ።',
     ctaPay: 'ታሪፍ ይክፈሉ',
     ctaDriver: 'ታክሲ አሽከርካሪ ነኝ',
-    built: 'በOpen Payments እና Interledger ላይ የተገነባ',
+    built: 'ለOpen Payments እና Interledger የተነደፈ (የብራውዘር ማስመሰያ)',
     place: 'ጅማ በምሽት',
   },
   statement: {

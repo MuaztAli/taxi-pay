@@ -60,7 +60,7 @@ const COPY: Record<
 > = {
   en: {
     header: 'Feature-Phone USSD Simulator',
-    sub: 'Zero-data Interledger settlement via *789#',
+    sub: 'Offline USSD flow simulation (Interledger pilot design)',
     menuTitle: 'TaxiPay Jimma (*789#)',
     m1: '1. Pay Taxi / Bajaj Fare',
     m2: '2. Check Wallet Balance',

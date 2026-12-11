@@ -505,7 +505,7 @@ function LiveDemo() {
 
           <div className="duo__rail" aria-hidden="true">
             <span className="duo__line"><span className="duo__packet">{formatValue(fare)}</span></span>
-            <span className="duo__rail-label">Interledger</span>
+            <span className="duo__rail-label">Interledger (simulated)</span>
           </div>
 
           <div className="duo__phone duo__phone--driver">
