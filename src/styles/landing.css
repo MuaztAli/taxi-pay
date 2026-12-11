@@ -634,3 +634,33 @@ html[data-theme="dark"] .nav__end .lang-btn {
 header.nav.nav--hidden {
   transform: translate3d(0, 0, 0) !important;
 }
+
+/* Fix 1: Keep Sun/Moon toggle & EN visible on ALL scroll states in both Light & Dark mode */
+header.nav .nav__end > div,
+header.nav.nav--solid .nav__end > div {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+html:not([data-theme="dark"]) header.nav.nav--solid .nav__end .lang-btn,
+html:not([data-theme="dark"]) header.nav.nav--solid .nav__end .lang-btn svg {
+  display: inline-flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  background: rgba(10, 26, 51, 0.08) !important;
+  color: #071a3d !important;
+  stroke: #071a3d !important;
+  border: 1px solid rgba(10, 26, 51, 0.25) !important;
+}
+
+/* Fix 2: Keep 'Pay a fare' button text dark navy on white pill in Dark mode (hero & scrolled) */
+html[data-theme="dark"] header.nav .nav__cta,
+html[data-theme="dark"] header.nav .nav__cta span,
+html[data-theme="dark"] header.nav.nav--solid .nav__cta,
+html[data-theme="dark"] header.nav.nav--solid .nav__cta span {
+  background: #ffffff !important;
+  color: #071a3d !important;
+  border-color: #ffffff !important;
+}

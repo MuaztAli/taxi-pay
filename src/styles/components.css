@@ -166,3 +166,59 @@
 .lang-list__opt:hover { background: var(--panel-2); }
 .lang-list__opt[aria-pressed='true'] { background: var(--blue-wash); color: var(--blue-strong); }
 .sheet--bottom .sheet__body { color: var(--ink); }
+
+/* 1. Fix 'Register as a driver' (.btn--secondary) & all light pills in Dark mode */
+html[data-theme="dark"] .btn--secondary,
+html[data-theme="dark"] .btn--secondary .btn__label,
+html[data-theme="dark"] .btn--secondary span,
+html[data-theme="dark"] .btn--light,
+html[data-theme="dark"] .btn--light .btn__label,
+html[data-theme="dark"] .btn--light span,
+html[data-theme="dark"] .nav__cta,
+html[data-theme="dark"] .nav__cta .btn__label,
+html[data-theme="dark"] .nav__cta span {
+  background-color: #f8fafc !important;
+  color: #071a3d !important;
+  border-color: #f8fafc !important;
+}
+html[data-theme="dark"] .btn--secondary svg,
+html[data-theme="dark"] .btn--light svg,
+html[data-theme="dark"] .nav__cta svg {
+  stroke: #071a3d !important;
+  color: #071a3d !important;
+}
+
+/* 2. Guarantee Sun/Moon ThemeToggle visibility on Landing + ALL inner pages (/pay, /driver, /design) */
+.appbar__side--end,
+.appbar__side--end > div,
+.nav__end,
+.nav__end > div {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+button.theme-toggle-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: 36px !important;
+  min-width: 36px !important;
+  height: 36px !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  background-color: rgba(15, 23, 42, 0.88) !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(148, 163, 184, 0.5) !important;
+  flex-shrink: 0 !important;
+}
+button.theme-toggle-btn svg {
+  display: block !important;
+  width: 16px !important;
+  height: 16px !important;
+  stroke: #f8fafc !important;
+  color: #f8fafc !important;
+}

@@ -23,10 +23,14 @@ type ButtonProps = {
 
 export function Button({ variant = 'primary', size = 'l', icon, iconEnd, arrow, block, to, href, loading, children, className, ...rest }: ButtonProps) {
   const cls = `btn btn--${variant} btn--${size}${block ? ' btn--block' : ''}${arrow ? ' btn--arrow' : ''}${className ? ` ${className}` : ''}`
+  const isLightPill = variant === 'light' || variant === 'secondary' || variant === 'primary';
+  const pillStyle = isLightPill
+    ? { backgroundColor: '#ffffff', color: '#071a3d', borderColor: '#cbd5e1' }
+    : undefined;
   const inner = (
     <>
       {icon && <Icon name={icon} size={size === 'm' ? 18 : 20} />}
-      <span className="btn__label">{children}</span>
+      <span className="btn__label" style={isLightPill ? { color: '#071a3d' } : undefined}>{children}</span>
       {iconEnd && <Icon name={iconEnd} size={18} />}
       {arrow && (
         <span className="btn__arrow" aria-hidden="true">
@@ -36,10 +40,10 @@ export function Button({ variant = 'primary', size = 'l', icon, iconEnd, arrow, 
       {loading && <span className="btn__spinner" aria-hidden="true" />}
     </>
   )
-  if (to) return <Link to={to} className={cls}>{inner}</Link>
-  if (href) return <a href={href} className={cls}>{inner}</a>
+  if (to) return <Link to={to} className={cls} style={pillStyle}>{inner}</Link>
+  if (href) return <a href={href} className={cls} style={pillStyle}>{inner}</a>
   return (
-    <button className={cls} aria-busy={loading || undefined} {...rest}>
+    <button className={cls} style={pillStyle} aria-busy={loading || undefined} {...rest}>
       {inner}
     </button>
   )

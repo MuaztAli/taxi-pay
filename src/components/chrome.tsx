@@ -7,30 +7,58 @@ import { Logo } from './Brand'
 
 /* ── Language switch ─────────────────────────────────────── */
 
-export function ThemeToggle({ tone = 'ink' }: { tone?: 'ink' | 'light' }) {
-  const [dark, setDark] = useState(() => {
-    if (typeof window === 'undefined') return false
-    const saved = localStorage.getItem('taxipay-theme')
-    return saved === 'dark'
-  })
-
+export function ThemeToggle({ tone = "ink" }: { tone?: "ink" | "light" }) {
+  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === "dark");
   useEffect(() => {
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light'
-    localStorage.setItem('taxipay-theme', dark ? 'dark' : 'light')
-  }, [dark])
-
+    const sync = () => setDark(document.documentElement.dataset.theme === "dark");
+    const obs = new MutationObserver(sync);
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => obs.disconnect();
+  }, []);
+  const toggle = () => {
+    const next = dark ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("taxipay-theme", next); } catch {}
+    setDark(!dark);
+  };
   return (
     <button
       type="button"
-      className={`lang-btn lang-btn--${tone}`}
-      onClick={() => setDark((d) => !d)}
-      aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-      title={dark ? 'Light mode' : 'Dark mode'}
-      style={{ paddingInline: '10px' }}
+      data-global-theme-toggle="true"
+      data-tone={tone}
+      onClick={toggle}
+      aria-label={dark ? "Light mode" : "Dark mode"}
+      title={dark ? "Light mode" : "Dark mode"}
+      className="theme-toggle-btn"
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        width: "36px",
+        minWidth: "36px",
+        height: "36px",
+        padding: 0,
+        borderRadius: "999px",
+        backgroundColor: "#0f172a",
+        border: "1.5px solid rgba(248, 250, 252, 0.45)",
+        cursor: "pointer",
+        flexShrink: 0,
+        visibility: "visible",
+        opacity: 1,
+      }}
     >
-      <Icon name={dark ? 'sun' : 'moon'} size={15} />
+      {dark ? (
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ display: "block", stroke: "#fbbf24" }}>
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+      ) : (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f8fafc" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ display: "block", stroke: "#f8fafc" }}>
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>
+      )}
     </button>
-  )
+  );
 }
 
 export function LangSwitch({ tone = 'ink' }: { tone?: 'ink' | 'light' }) {
@@ -164,7 +192,9 @@ export function AppBar({ title, back, right, tone = 'ink' }: { title?: string; b
         )}
       </div>
       {title && <h1 className="appbar__title">{title}</h1>}
-      <div className="appbar__side appbar__side--end">{right ?? <LangMenu tone={tone} />}</div>
+      <div className="appbar__side appbar__side--end" style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
+        {right ? (<><ThemeToggle tone={tone} />{right}</>) : (<><ThemeToggle tone={tone} /><LangMenu tone={tone} /></>)}
+      </div>
     </header>
   )
 }

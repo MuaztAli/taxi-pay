@@ -48,3 +48,147 @@
 .ds-icons code { font-size: 11px; color: var(--muted); }
 .ds-sticker { display: flex; justify-content: center; padding: 32px; border-radius: var(--r-l); background: var(--panel); }
 .ds-sticker .sticker { max-width: 320px; }
+
+
+/* SITE-WIDE DARK MODE & THEME TOGGLE POLISH */
+button.theme-toggle-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: 36px !important;
+  min-width: 36px !important;
+  height: 36px !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(148, 163, 184, 0.55) !important;
+  flex-shrink: 0 !important;
+  cursor: pointer !important;
+}
+button.theme-toggle-btn svg {
+  display: block !important;
+  width: 16px !important;
+  height: 16px !important;
+  stroke: #f8fafc !important;
+  color: #f8fafc !important;
+}
+.appbar__side--end,
+.nav__end {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* Fix all light/white buttons & pills across /, /pay, /driver, /ussd, /design in Dark Mode */
+html[data-theme="dark"] .btn--primary,
+html[data-theme="dark"] .btn--primary .btn__label,
+html[data-theme="dark"] .btn--primary span,
+html[data-theme="dark"] .btn--secondary,
+html[data-theme="dark"] .btn--secondary .btn__label,
+html[data-theme="dark"] .btn--secondary span,
+html[data-theme="dark"] .btn--light,
+html[data-theme="dark"] .btn--light .btn__label,
+html[data-theme="dark"] .btn--light span,
+html[data-theme="dark"] .nav__cta,
+html[data-theme="dark"] .nav__cta .btn__label,
+html[data-theme="dark"] .nav__cta span,
+html[data-theme="dark"] a.btn,
+html[data-theme="dark"] a.btn .btn__label {
+  background-color: #ffffff !important;
+  color: #071a3d !important;
+  border-color: #cbd5e1 !important;
+}
+html[data-theme="dark"] .btn--primary svg,
+html[data-theme="dark"] .btn--secondary svg,
+html[data-theme="dark"] .btn--light svg,
+html[data-theme="dark"] .nav__cta svg,
+html[data-theme="dark"] a.btn svg {
+  stroke: #071a3d !important;
+  color: #071a3d !important;
+}
+
+/* Fix white cards, stickers, inputs & badges across inner pages in Dark Mode */
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+  border-color: rgba(148, 163, 184, 0.45) !important;
+}
+html[data-theme="dark"] .sticker,
+html[data-theme="dark"] .ds-sticker,
+html[data-theme="dark"] .qr-card,
+html[data-theme="dark"] [style*="background: #fff"],
+html[data-theme="dark"] [style*="background:#fff"],
+html[data-theme="dark"] [style*="background: white"] {
+  color: #071a3d !important;
+}
+
+/* Global visibility for BOTH Landing (LangSwitch) and Inner-Page (ThemeToggle) mode buttons */
+button[aria-label*="mode" i],
+button[title*="mode" i] {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: 36px !important;
+  min-width: 36px !important;
+  height: 36px !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(148, 163, 184, 0.55) !important;
+  flex-shrink: 0 !important;
+}
+button[aria-label*="mode" i] svg,
+button[title*="mode" i] svg {
+  display: block !important;
+  width: 16px !important;
+  height: 16px !important;
+  stroke: #f8fafc !important;
+  color: #f8fafc !important;
+}
+
+
+/* GLOBAL LIGHT & DARK BUTTON CONSISTENCY */
+html[data-theme="light"] .btn--primary,
+html[data-theme="light"] .btn--primary .btn__label,
+html[data-theme="light"] .btn--primary span,
+html[data-theme="light"] .btn--secondary,
+html[data-theme="light"] .btn--secondary .btn__label,
+html[data-theme="light"] .btn--secondary span,
+html[data-theme="light"] .btn--light,
+html[data-theme="light"] .btn--light .btn__label,
+html[data-theme="light"] .btn--light span,
+html[data-theme="dark"] .btn--primary,
+html[data-theme="dark"] .btn--primary .btn__label,
+html[data-theme="dark"] .btn--primary span,
+html[data-theme="dark"] .btn--secondary,
+html[data-theme="dark"] .btn--secondary .btn__label,
+html[data-theme="dark"] .btn--secondary span,
+html[data-theme="dark"] .btn--light,
+html[data-theme="dark"] .btn--light .btn__label,
+html[data-theme="dark"] .btn--light span,
+a.btn,
+a.btn .btn__label {
+  background-color: #ffffff !important;
+  color: #071a3d !important;
+  border-color: #cbd5e1 !important;
+}
+html[data-theme="light"] .btn--primary svg,
+html[data-theme="light"] .btn--secondary svg,
+html[data-theme="light"] .btn--light svg,
+html[data-theme="dark"] .btn--primary svg,
+html[data-theme="dark"] .btn--secondary svg,
+html[data-theme="dark"] .btn--light svg,
+a.btn svg {
+  stroke: #071a3d !important;
+  color: #071a3d !important;
+}

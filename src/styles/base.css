@@ -387,3 +387,128 @@ header:has(.lang-btn) span,
   color: #f8fafc !important;
   border: 1px solid rgba(148, 163, 184, 0.35) !important;
 }
+
+/* Fix 1: Keep 'Pay a fare' (.nav__cta .btn__label) dark navy on white pill in Dark mode */
+html[data-theme="dark"] header:has(.lang-btn) .nav__cta,
+html[data-theme="dark"] header:has(.lang-btn) .nav__cta span,
+html[data-theme="dark"] header:has(.lang-btn) .nav__cta .btn__label {
+  background-color: #ffffff !important;
+  color: #071a3d !important;
+}
+
+/* Fix 2: Keep Sun/Moon ThemeToggle & EN button visible on ALL pages (Landing + Pay + Driver + Design) */
+header:has(.lang-btn) div:has(> .lang-btn),
+.topbar:has(.lang-btn) div:has(> .lang-btn),
+.app-topbar:has(.lang-btn) div:has(> .lang-btn) {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+header:has(.lang-btn) .lang-btn,
+.topbar:has(.lang-btn) .lang-btn,
+.app-topbar:has(.lang-btn) .lang-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: #f8fafc !important;
+  background-color: rgba(51, 65, 85, 0.75) !important;
+  border: 1px solid rgba(148, 163, 184, 0.35) !important;
+}
+
+/* Expose Sun/Moon ThemeToggle & EN button inside .appbar__side--end (/pay, /driver, /design) */
+.appbar:has(.lang-btn),
+.appbar__side--end:has(.lang-btn),
+.appbar__side--end div:has(> .lang-btn) {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+.appbar .lang-btn,
+.appbar .lang-btn svg {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: #f8fafc !important;
+  stroke: #f8fafc !important;
+  background-color: rgba(51, 65, 85, 0.75) !important;
+  border: 1px solid rgba(148, 163, 184, 0.35) !important;
+}
+
+/* Dedicated high-contrast styling for ThemeToggle across Landing, Pay, Driver, and Design */
+button.theme-toggle-btn,
+header button.theme-toggle-btn,
+.appbar button.theme-toggle-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: 36px !important;
+  min-width: 36px !important;
+  height: 36px !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  background-color: rgba(15, 23, 42, 0.78) !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(148, 163, 184, 0.45) !important;
+  flex-shrink: 0 !important;
+}
+button.theme-toggle-btn svg {
+  display: block !important;
+  width: 16px !important;
+  height: 16px !important;
+  stroke: #f8fafc !important;
+  color: #f8fafc !important;
+}
+
+/* Guarantee ThemeToggle visibility inside AppBar across /pay, /driver, /design */
+.appbar .appbar__side--end,
+.appbar .appbar__side--end > div {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+.appbar .theme-toggle-btn {
+  display: inline-flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* Fix ALL white/light pill buttons in Dark mode ('Register as a driver', 'Pay a fare', 'Try the simulated payment', etc.) */
+html[data-theme="dark"] .btn--light,
+html[data-theme="dark"] .btn--light span,
+html[data-theme="dark"] .btn--light .btn__label,
+html[data-theme="dark"] .nav__cta,
+html[data-theme="dark"] .nav__cta span,
+html[data-theme="dark"] .nav__cta .btn__label {
+  background-color: #ffffff !important;
+  color: #071a3d !important;
+  border-color: #ffffff !important;
+}
+html[data-theme="dark"] .btn--light svg,
+html[data-theme="dark"] .nav__cta svg {
+  stroke: #071a3d !important;
+  color: #071a3d !important;
+}
+
+/* Keep Sun/Moon ThemeToggle circular pill crisp in BOTH Light and Dark modes on ALL pages */
+html:not([data-theme="dark"]) button.theme-toggle-btn {
+  background-color: rgba(15, 23, 42, 0.85) !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+}
+html[data-theme="dark"] button.theme-toggle-btn {
+  background-color: rgba(51, 65, 85, 0.85) !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(148, 163, 184, 0.45) !important;
+}
