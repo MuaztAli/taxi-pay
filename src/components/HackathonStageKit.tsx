@@ -1556,20 +1556,26 @@ export function HackathonStageKit() {
                     )}
 
                     {phoneTab === 'recents' && (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px' }}>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '11.5px', maxHeight: '118px', overflowY: 'auto', paddingRight: '2px' }}>
                         {[
-                          { name: 'Adil Abde', num: '0917 44 21 09', time: 'Today, 2:14 PM' },
-                          { name: 'Chara Tolosa', num: '0911 82 50 31', time: 'Today, 11:05 AM' },
-                          { name: 'Ethio telecom', num: '994', time: 'Yesterday' },
+                          { name: 'Finihas Melese', num: '0903 71 61 59', dir: '↙ Incoming', time: 'Today, 3:42 PM' },
+                          { name: 'Misgan Melkamu', num: '0948 82 12 25', dir: '↗ Outgoing', time: 'Today, 2:55 PM' },
+                          { name: 'Daniel Teshome', num: '0986 98 24 17', dir: '↙ Incoming', time: 'Today, 1:18 PM' },
+                          { name: 'Ibtisam Abdu', num: '0968 62 39 69', dir: '↗ Outgoing', time: 'Today, 12:10 PM' },
+                          { name: 'Salahadin Hassen', num: '0984 27 66 21', dir: '↙ Incoming', time: 'Today, 11:04 AM' },
+                          { name: 'Sagne Mieso', num: '0954 67 17 88', dir: '↗ Outgoing', time: 'Today, 9:45 AM' },
+                          { name: 'Nebiyu Eliyas', num: '0980 77 87 88', dir: '↙ Incoming', time: 'Yesterday' },
+                          { name: 'Ana Mohammed', num: '0903 80 92 27', dir: '↗ Outgoing', time: 'Yesterday' },
+                          { name: 'Jemal Nuri', num: '0925 67 85 76', dir: '↙ Incoming', time: 'Yesterday' },
                         ].map((item) => (
                           <div
                             key={item.num}
                             onClick={() => { setUssdCode(item.num.replace(/\s+/g, '')); setPhoneTab('keypad'); }}
-                            style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '5px 6px', background: '#ecfccb', borderRadius: '6px', cursor: 'pointer' }}
+                            style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '4px 6px', background: '#ecfccb', borderRadius: '6px', cursor: 'pointer' }}
                           >
                             <div>
                               <div style={{ fontWeight: 800 }}>{item.name}</div>
-                              <div style={{ fontSize: '10.5px', opacity: 0.75 }}>{item.num} · {item.time}</div>
+                              <div style={{ fontSize: '10px', opacity: 0.8 }}>{item.dir} · {item.num} · {item.time}</div>
                             </div>
                             <span>📞</span>
                           </div>
@@ -1578,20 +1584,26 @@ export function HackathonStageKit() {
                     )}
 
                     {phoneTab === 'contacts' && (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px' }}>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', fontSize: '11.5px', maxHeight: '118px', overflowY: 'auto', paddingRight: '2px' }}>
                         {[
-                          { name: 'Adil Abde (JIT)', num: '0917442109' },
-                          { name: 'Chara Tolosa', num: '0911825031' },
-                          { name: 'Abduselam M.', num: '0922319044' },
+                          { name: 'Ana Mohammed', num: '0903809227' },
+                          { name: 'Daniel Teshome', num: '0986982417' },
+                          { name: 'Finihas Melese', num: '0903716159' },
+                          { name: 'Ibtisam Abdu', num: '0968623969' },
+                          { name: 'Jemal Nuri', num: '0925678576' },
+                          { name: 'Misgan Melkamu', num: '0948821225' },
+                          { name: 'Nebiyu Eliyas', num: '0980778788' },
+                          { name: 'Sagne Mieso', num: '0954671788' },
+                          { name: 'Salahadin Hassen', num: '0984276621' },
                         ].map((c) => (
                           <div
                             key={c.num}
                             onClick={() => { setUssdCode(c.num); setPhoneTab('keypad'); }}
-                            style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '5px 6px', background: '#ecfccb', borderRadius: '6px', cursor: 'pointer' }}
+                            style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '4px 6px', background: '#ecfccb', borderRadius: '6px', cursor: 'pointer' }}
                           >
                             <div>
                               <div style={{ fontWeight: 800 }}>{c.name}</div>
-                              <div style={{ fontSize: '10.5px', opacity: 0.75 }}>{c.num}</div>
+                              <div style={{ fontSize: '10px', opacity: 0.8 }}>{c.num}</div>
                             </div>
                             <span>📞</span>
                           </div>
