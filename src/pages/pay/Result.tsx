@@ -121,7 +121,7 @@ export function ResultPage({ txId }: { txId: string }) {
               <div><dt>{t.result.to}</dt><dd>{shortName(tx.driverName)}</dd></div>
               <div><dt>{t.result.from}</dt><dd>{tx.senderWallet}</dd></div>
               <div><dt>{t.result.date}</dt><dd>{time}</dd></div>
-              <div><dt>{t.result.ref}</dt><dd className="mono">{tx.ref}</dd></div>
+              
             </dl>
             <Breakdown receiveMinor={tx.receiveMinor} feeMinor={tx.feeMinor} debitMinor={tx.debitMinor} />
           <p style={{ marginTop: '8px', fontSize: '12px', color: '#047857', fontWeight: 600 }}>

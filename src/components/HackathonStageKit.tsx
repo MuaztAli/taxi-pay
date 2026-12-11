@@ -269,7 +269,7 @@ export function HackathonStageKit() {
   useEffect(() => {
     if (!settled || !activePreset) return
     try {
-      const pPhone = localStorage.getItem('taxipay_payer_phone') || ''
+      const pPhone = ''
       fetch('/api/transactions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
