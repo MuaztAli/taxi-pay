@@ -164,7 +164,29 @@ if (typeof window !== "undefined") {
   window.addEventListener("online", () => { void flushOutbox() })
 }
 
+const MY_DRIVERS_KEY = 'taxipay_my_drivers:v1'
+
+export function getMyRecentDriverIds(): string[] {
+  if (typeof localStorage === 'undefined') return []
+  try {
+    const raw = localStorage.getItem(MY_DRIVERS_KEY)
+    const parsed = raw ? JSON.parse(raw) : []
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : []
+  } catch {
+    return []
+  }
+}
+
+function rememberMyDriver(driverId?: string) {
+  if (!driverId || typeof localStorage === 'undefined') return
+  try {
+    const next = [driverId, ...getMyRecentDriverIds().filter((id) => id !== driverId)].slice(0, 20)
+    localStorage.setItem(MY_DRIVERS_KEY, JSON.stringify(next))
+  } catch {}
+}
+
 export function upsertTransaction(tx: Transaction) {
+  if (tx.driverId) rememberMyDriver(tx.driverId)
   const duplicate = state.transactions.find(
     (t) =>
       t.id === tx.id ||

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useT } from '../../i18n'
-import { allDrivers, useAppState } from '../../lib/store'
+import { allDrivers, getMyRecentDriverIds, useAppState } from '../../lib/store'
 import { navigate } from '../../lib/router'
 import { parseScanned } from '../../lib/qr'
 import { findDriver, getState } from '../../lib/store'
@@ -127,12 +127,7 @@ export function ScanPage() {
         {(() => {
           const all = allDrivers(state);
           const q = code.trim().toLowerCase();
-          const recentIds: string[] = [];
-          for (const tx of state.transactions || []) {
-            if (tx.driverId && !recentIds.includes(tx.driverId)) {
-              recentIds.push(tx.driverId);
-            }
-          }
+          const recentIds = getMyRecentDriverIds();
           const recentDrivers = recentIds
             .map((id) => all.find((d) => d.id === id))
             .filter((d): d is NonNullable<typeof d> => Boolean(d));
