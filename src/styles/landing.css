@@ -495,3 +495,80 @@ nav[aria-label] a:hover {
   color: #ffffff !important;
   border-color: #60a5fa;
 }
+
+
+/* === Issue #2: Full Light & Dark Mode Contrast Parity === */
+html:not([data-theme="dark"]) .nav {
+  background-color: rgba(244, 241, 235, 0.94);
+  color: #0a1a33;
+  border-bottom: 1px solid rgba(10, 26, 51, 0.12);
+}
+html:not([data-theme="dark"]) .nav a,
+html:not([data-theme="dark"]) .nav button {
+  color: #0a1a33;
+}
+html:not([data-theme="dark"]) .nav__cta {
+  background: #0a1a33 !important;
+  color: #ffffff !important;
+}
+html[data-theme="dark"] .nav {
+  background-color: rgba(7, 26, 61, 0.94);
+  color: #ffffff;
+}
+html[data-theme="dark"] .nav__cta {
+  background: #ffffff !important;
+  color: #071a3d !important;
+}
+html[data-theme="dark"] .nav__cta svg {
+  stroke: #071a3d !important;
+  color: #071a3d !important;
+}
+
+/* Ensure 'One tap. Both phones.' banner matches active theme */
+html:not([data-theme="dark"]) .demo-sec {
+  background: linear-gradient(180deg, #e7eef4, #eef1f5) !important;
+  color: #0a1a33 !important;
+}
+html:not([data-theme="dark"]) .demo-sec__head,
+html:not([data-theme="dark"]) .demo-sec__head h2,
+html:not([data-theme="dark"]) .demo-sec__head .t-d1 {
+  background: transparent !important;
+  color: #0a1a33 !important;
+}
+html:not([data-theme="dark"]) .demo-sec__head .t-lead,
+html:not([data-theme="dark"]) .demo-sec__note {
+  color: #334155 !important;
+}
+
+html[data-theme="dark"] .demo-sec {
+  background: linear-gradient(180deg, #071a3d, #0c2552) !important;
+  color: #f8fafc !important;
+}
+html[data-theme="dark"] .demo-sec__head,
+html[data-theme="dark"] .demo-sec__head h2,
+html[data-theme="dark"] .demo-sec__head .t-d1 {
+  background: transparent !important;
+  color: #ffffff !important;
+}
+html[data-theme="dark"] .demo-sec__head .t-lead,
+html[data-theme="dark"] .demo-sec__note {
+  color: rgba(248, 250, 252, 0.8) !important;
+}
+
+/* Ensure Pay button & plate badges keep crisp contrast in Dark Mode */
+html[data-theme="dark"] .duo__pay {
+  background: #38bdf8 !important;
+  color: #071a3d !important;
+}
+html[data-theme="dark"] .duo__pay svg {
+  stroke: #071a3d !important;
+}
+html[data-theme="dark"] .plate {
+  background: #0c2552 !important;
+  color: #f8fafc !important;
+  border-color: rgba(148, 163, 184, 0.55) !important;
+}
+html[data-theme="dark"] .avatar--ink {
+  background: #38bdf8 !important;
+  color: #071a3d !important;
+}

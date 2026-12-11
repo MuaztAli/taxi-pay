@@ -28,8 +28,8 @@
 
 .btn--primary { background: var(--ink); color: #fff; }
 .btn--primary:hover:not(:disabled) { background: var(--ink-2); }
-.btn--primary .btn__arrow { background: #fff; color: var(--ink); }
-.btn--light { background: #fff; color: var(--ink); }
+.btn--primary .btn__arrow { background: #ffffff; color: #0a1a33; border-color: #0a1a33; }
+.btn--light { background: #ffffff; color: #0a1a33; border-color: #0a1a33; }
 .btn--light:hover:not(:disabled) { background: #eef2f8; }
 .btn--light .btn__arrow { background: var(--ink); color: #fff; }
 .btn--secondary { background: transparent; color: var(--ink); border-color: rgba(10, 26, 51, 0.22); }
@@ -116,11 +116,11 @@
 
 /* ── Avatar & plate ─────────────────────────────────────── */
 .avatar { flex: none; display: inline-grid; place-items: center; border-radius: 50%; font-weight: 650; letter-spacing: 0.01em; }
-.avatar--ink { background: var(--ink); color: #fff; }
+.avatar--ink { background: #0a1a33; color: #ffffff; }
 .avatar--blue { background: var(--blue-wash); color: var(--blue-strong); }
 .plate {
   display: inline-flex; align-items: center; font-family: var(--font-mono); font-weight: 600; letter-spacing: 0.04em;
-  border: 1.5px solid var(--ink); border-radius: 7px; background: #fff; color: var(--ink); white-space: nowrap;
+  border: 1.5px solid var(--ink); border-radius: 7px; background: #ffffff; color: #0a1a33; border-color: #0a1a33; white-space: nowrap;
 }
 .plate--s { font-size: 12px; padding: 2px 7px; }
 .plate--m { font-size: 15px; padding: 5px 10px; }
@@ -132,7 +132,7 @@
 .lang__opt { min-width: 40px; height: 32px; padding: 0 8px; border: 0; border-radius: var(--r-pill); background: transparent; font-size: 12.5px; font-weight: 600; color: var(--muted); }
 .lang--light .lang__opt { color: rgba(255, 255, 255, 0.78); }
 .lang__opt[aria-pressed='true'] { background: var(--paper); color: var(--ink); box-shadow: var(--shadow-1); }
-.lang--light .lang__opt[aria-pressed='true'] { background: #fff; color: var(--ink); }
+.lang--light .lang__opt[aria-pressed='true'] { background: #ffffff; color: #0a1a33; border-color: #0a1a33; }
 .lang__opt[lang='am'] { font-family: 'Noto Sans Ethiopic', var(--font-sans); }
 
 /* ── Toasts ─────────────────────────────────────────────── */
