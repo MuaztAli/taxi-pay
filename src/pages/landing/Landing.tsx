@@ -154,9 +154,18 @@ function Hero() {
         <div className="hero__foot">
           <p className="t-lead hero__lead enter" style={stagger(4)}>{t.hero.lead}</p>
           <div className="hero__ctas enter" style={stagger(5)}>
-            <Button variant="light" arrow to="/pay">{t.hero.ctaPay}</Button>
-            <Button variant="secondary" to="/driver">{t.hero.ctaDriver}</Button>
-          </div>
+          <Button
+            variant="light"
+            arrow
+            onClick={() => {
+              const el = document.getElementById('demo');
+              if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+          >
+            Try the simulated payment
+          </Button>
+          <Button variant="secondary" to="/driver">{t.hero.ctaDriver}</Button>
+        </div>
           <div className="enter" style={{ ...stagger(6), marginTop: '14px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
             <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.75)', fontWeight: 500 }}>Try a Jimma route:</span>
             {[
@@ -428,7 +437,7 @@ function LiveDemo() {
   const change = (fn: () => void) => { fn(); if (phase === 'done') setPhase('idle') }
 
   return (
-    <section className="demo-sec" aria-labelledby="demo-title">
+    <section id="demo" style={{ scrollMarginTop: "76px" }} className="demo-sec" aria-labelledby="demo-title">
       <div className="wrap demo-sec__grid">
         <header className="demo-sec__head" data-reveal>
           <h2 id="demo-title" className="display t-d1">{t.demo.title}</h2>
@@ -472,6 +481,25 @@ function LiveDemo() {
                     : fmt(t.demo.pay, { amount: formatEtb(fare + fee) })}
                 </span>
               </button>
+            {phase === 'done' && log[0] && (
+              <div
+                role="status"
+                aria-live="polite"
+                style={{
+                  marginTop: '10px',
+                  padding: '10px 12px',
+                  borderRadius: '12px',
+                  background: 'rgba(34, 197, 94, 0.14)',
+                  border: '1px solid rgba(34, 197, 94, 0.45)',
+                  fontSize: '12px',
+                  lineHeight: 1.45,
+                }}
+              >
+                <div style={{ fontWeight: 800 }}>✓ Simulated Receipt · TP-SIM-{String(log[0].id).slice(-4)}</div>
+                <div>Paid <strong>{formatEtb(log[0].minor)}</strong> from <strong>{log[0].wallet}</strong> to <strong>{example.code}</strong> ({example.plate})</div>
+                <div style={{ opacity: 0.8 }}>Pilot fee: ETB 0.00 · Settled in browser</div>
+              </div>
+            )}
             </div>
           </div>
 
