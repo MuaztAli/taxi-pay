@@ -61,7 +61,18 @@ function Dashboard() {
   }, [])
   const [filter, setFilter] = useState<Filter>('all')
   const [fresh, setFresh] = useState<string | null>(null)
+  const [incomingBanner, setIncomingBanner] = useState<{ id: string; etb: string; wallet: string } | null>(null)
   const seen = useRef<Set<string> | null>(null)
+
+  useEffect(() => {
+    void syncFromBackend()
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void syncFromBackend()
+      }
+    }, 2500)
+    return () => window.clearInterval(timer)
+  }, [])
 
   // Announce payments that arrive while the dashboard is open (e.g. from the passenger tab).
   useEffect(() => {
@@ -93,6 +104,10 @@ function Dashboard() {
           if ('speechSynthesis' in window) {
             window.speechSynthesis.cancel()
             const etb = (n.receiveMinor / 100).toFixed(2)
+        setIncomingBanner({ id: n.id, etb, wallet: n.senderWallet || 'Wallet A' })
+        window.setTimeout(() => {
+          setIncomingBanner((cur) => (cur?.id === n.id ? null : cur))
+        }, 6500)
             const msg = lang === 'om'
               ? `Kaffaltiin birrii ${etb} ${driver.name}f gaheera.`
               : lang === 'am'
@@ -148,6 +163,47 @@ function Dashboard() {
 
   return (
     <AppScreen>
+      {incomingBanner && (
+        <div
+          role="status"
+          aria-live="polite"
+          style={{
+            margin: '10px 0 4px',
+            padding: '12px 14px',
+            borderRadius: '14px',
+            background: 'rgba(16, 185, 129, 0.16)',
+            border: '1px solid rgba(16, 185, 129, 0.55)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '10px',
+          }}
+        >
+          <div>
+            <div style={{ fontSize: '12px', fontWeight: 700, color: '#34d399', letterSpacing: '0.03em' }}>
+              LIVE PAYMENT RECEIVED
+            </div>
+            <div style={{ fontSize: '15px', fontWeight: 700, marginTop: '2px' }}>
+              +{incomingBanner.etb} ETB · from {incomingBanner.wallet}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setIncomingBanner(null)}
+            style={{
+              background: 'transparent',
+              border: 'none',
+              color: 'inherit',
+              fontSize: '16px',
+              cursor: 'pointer',
+              padding: '4px 6px',
+            }}
+            aria-label="Dismiss"
+          >
+            ✕
+          </button>
+        </div>
+      )}
       <AppBar />
       <div className="screen">
         <div className="screen__body dash">
