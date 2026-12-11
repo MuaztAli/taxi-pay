@@ -1058,29 +1058,27 @@ export function HackathonStageKit() {
                 placeholder="Search recent driver by name or TX code (e.g. Muaz, TX-3425)..."
                 style={{ width: "100%", boxSizing: "border-box", padding: "8px 10px", borderRadius: "8px", border: "1px solid #bfdbfe", background: "#ffffff", color: "#0f172a", fontSize: "12px" }}
               />
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", alignItems: "center" }}>
-                <span style={{ fontSize: "11px", fontWeight: 700, color: "#475569" }}>Recent:</span>
-                {drivers
-                  .filter((d) => {
-                    const q = driverLookupQuery.trim().toLowerCase();
-                    if (!q) return true;
-                    return d.name.toLowerCase().includes(q) || d.code.toLowerCase().includes(q) || d.plate.toLowerCase().includes(q);
-                  })
-                  .slice(0, 5)
-                  .map((d) => {
-                    const isSelected = (activeDriver ? activeDriver.code : "TX-3425") === d.code;
-                    return (
+              {driverLookupQuery.trim() && (
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", alignItems: "center" }}>
+                  {drivers
+                    .filter((d) => {
+                      const q = driverLookupQuery.trim().toLowerCase();
+                      return d.name.toLowerCase().includes(q) || d.code.toLowerCase().includes(q) || d.plate.toLowerCase().includes(q);
+                    })
+                    .slice(0, 5)
+                    .map((d) => (
                       <button
                         key={d.code}
                         type="button"
                         onClick={() => { updateSession(d.code); setDriverLookupQuery(""); }}
-                        style={{ padding: "4px 9px", borderRadius: "999px", border: isSelected ? "1.5px solid #0052ff" : "1px solid #cbd5e1", background: isSelected ? "#dbeafe" : "#ffffff", color: isSelected ? "#1e40af" : "#334155", fontSize: "11px", fontWeight: 700, cursor: "pointer" }}
+                        style={{ padding: "4px 9px", borderRadius: "999px", border: "1px solid #cbd5e1", background: "#ffffff", color: "#334155", fontSize: "11px", fontWeight: 700, cursor: "pointer" }}
                       >
                         {d.name} · {d.code} ({maskWalletPointer(d.walletPointer)})
                       </button>
-                    );
-                  })}
-              </div>
+                    ))}
+                </div>
+              )}
+              
             </div>
           </div>
         </div>
