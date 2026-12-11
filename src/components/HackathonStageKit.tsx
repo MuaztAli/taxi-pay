@@ -354,8 +354,12 @@ export function HackathonStageKit() {
 
   // Offline USSD State
   const [ussdOpen, setUssdOpen] = useState(false);
-  const [ussdStep, setUssdStep] = useState<'dial' | 'confirm' | 'done'>('dial');
-  const [ussdCode, setUssdCode] = useState('*789*3425*15#');
+  const [ussdStep, setUssdStep] = useState<'dial' | 'menu' | 'code' | 'amount' | 'custom_amount' | 'wallet' | 'confirm' | 'balance' | 'lang' | 'done'>('dial');
+  const [ussdCode, setUssdCode] = useState('*789#');
+  const [ussdTxCode, setUssdTxCode] = useState('3425');
+  const [ussdAmount, setUssdAmount] = useState(15);
+  const [ussdWallet, setUssdWallet] = useState<'Wallet A' | 'Wallet B'>('Wallet A');
+  const [ussdError, setUssdError] = useState('');
 
   const t = I18N[lang];
   const activeDriver = drivers.find((d) => d.code === signedInCode) || null;
@@ -1249,166 +1253,395 @@ export function HackathonStageKit() {
       )}
 
       {/* OFFLINE *789# USSD SIMULATOR MODAL */}
-      {ussdOpen && (
-        <div
-          onClick={() => setUssdOpen(false)}
-          style={{
-            position: 'fixed',
-            inset: 0,
-            background: 'rgba(2, 8, 23, 0.72)',
-            backdropFilter: 'blur(6px)',
-            zIndex: 9999,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '16px',
-          }}
-        >
+      {ussdOpen && (() => {
+        const matchedDriver =
+          drivers.find((d) => d.code.replace(/^TX-/i, '') === ussdTxCode.replace(/^TX-/i, '')) ||
+          activeDriver ||
+          drivers[0];
+        const driverCodeLabel = matchedDriver ? matchedDriver.code : `TX-${ussdTxCode}`;
+        const driverPlateLabel = matchedDriver ? matchedDriver.plate : '3-A 83425';
+
+        const resetUssd = () => {
+          setUssdStep('dial');
+          setUssdCode('*789#');
+          setUssdError('');
+        };
+
+        const handleUssdSend = () => {
+          const val = ussdCode.trim();
+          setUssdError('');
+
+          if (ussdStep === 'dial') {
+            if (val === '*789#') {
+              setUssdStep('menu');
+              setUssdCode('');
+              return;
+            }
+            const shortcut = val.match(/^\*789\*(\d{3,6})\*(\d{1,4})#$/);
+            if (shortcut) {
+              setUssdTxCode(shortcut[1]);
+              setUssdAmount(Number(shortcut[2]));
+              setUssdStep('wallet');
+              setUssdCode('');
+              return;
+            }
+            setUssdError(lang === 'om' ? 'Koodii *789# bilbili' : lang === 'am' ? '*789# ይደውሉ' : 'Dial *789# to launch menu');
+            return;
+          }
+
+          if (ussdStep === 'menu') {
+            if (val === '1') { setUssdStep('code'); setUssdCode(''); return; }
+            if (val === '2') { setUssdStep('balance'); setUssdCode(''); return; }
+            if (val === '3') { setUssdStep('lang'); setUssdCode(''); return; }
+            setUssdError(lang === 'om' ? '1, 2 ykn 3 galchi' : lang === 'am' ? '1፣ 2 ወይም 3 ያስገቡ' : 'Reply 1, 2, or 3');
+            return;
+          }
+
+          if (ussdStep === 'balance') {
+            if (val === '0') { setUssdStep('menu'); setUssdCode(''); return; }
+            setUssdError('0 = Back');
+            return;
+          }
+
+          if (ussdStep === 'lang') {
+            if (val === '1') { setLang('en'); setUssdStep('menu'); setUssdCode(''); return; }
+            if (val === '2') { setLang('om'); setUssdStep('menu'); setUssdCode(''); return; }
+            if (val === '3') { setLang('am'); setUssdStep('menu'); setUssdCode(''); return; }
+            if (val === '0') { setUssdStep('menu'); setUssdCode(''); return; }
+            setUssdError('1=EN, 2=OM, 3=AM');
+            return;
+          }
+
+          if (ussdStep === 'code') {
+            if (val === '0') { setUssdStep('menu'); setUssdCode(''); return; }
+            if (!/^\d{3,6}$/.test(val)) {
+              setUssdError(lang === 'om' ? 'Koodii TX dijiitii 4 galchi' : lang === 'am' ? 'ባለ 4-አሃዝ TX ኮድ ያስገቡ' : 'Enter 4-digit TX code (e.g. 3425)');
+              return;
+            }
+            setUssdTxCode(val);
+            setUssdStep('amount');
+            setUssdCode('');
+            return;
+          }
+
+          if (ussdStep === 'amount') {
+            if (val === '0') { setUssdStep('code'); setUssdCode(''); return; }
+            if (val === '1') { setUssdAmount(10); setUssdStep('wallet'); setUssdCode(''); return; }
+            if (val === '2') { setUssdAmount(15); setUssdStep('wallet'); setUssdCode(''); return; }
+            if (val === '3') { setUssdAmount(20); setUssdStep('wallet'); setUssdCode(''); return; }
+            if (val === '4') { setUssdStep('custom_amount'); setUssdCode(''); return; }
+            setUssdError('1=10, 2=15, 3=20, 4=Custom');
+            return;
+          }
+
+          if (ussdStep === 'custom_amount') {
+            if (val === '0') { setUssdStep('amount'); setUssdCode(''); return; }
+            const amt = Number(val);
+            if (!Number.isFinite(amt) || amt <= 0 || amt > 5000) {
+              setUssdError('Enter 1 - 5000 ETB');
+              return;
+            }
+            setUssdAmount(amt);
+            setUssdStep('wallet');
+            setUssdCode('');
+            return;
+          }
+
+          if (ussdStep === 'wallet') {
+            if (val === '0') { setUssdStep('amount'); setUssdCode(''); return; }
+            if (val === '1') { setUssdWallet('Wallet A'); setUssdStep('confirm'); setUssdCode(''); return; }
+            if (val === '2') { setUssdWallet('Wallet B'); setUssdStep('confirm'); setUssdCode(''); return; }
+            setUssdError('1=Wallet A, 2=Wallet B');
+            return;
+          }
+
+          if (ussdStep === 'confirm') {
+            if (val === '0' || val === '2') { setUssdStep('wallet'); setUssdCode(''); return; }
+            if (val === '1' || val.length === 4) {
+              speakConfirmation(ussdAmount, driverCodeLabel);
+              setUssdStep('done');
+              setUssdCode('');
+              return;
+            }
+            setUssdError('Reply 1 to Confirm');
+          }
+        };
+
+        return (
           <div
-            onClick={(e) => e.stopPropagation()}
             style={{
-              background: '#1e293b',
-              color: '#f8fafc',
-              width: '100%',
-              maxWidth: '340px',
-              borderRadius: '28px',
-              padding: '20px',
-              border: '4px solid #334155',
-              boxShadow: '0 24px 60px rgba(0,0,0,0.5)',
-              fontFamily: 'monospace',
+              position: 'fixed',
+              inset: 0,
+              background: 'rgba(2, 8, 23, 0.78)',
+              backdropFilter: 'blur(6px)',
+              zIndex: 9999,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '16px',
             }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#94a3b8', marginBottom: '12px' }}>
-              <span>Ethio telecom · Offline GSM</span>
-              <span>*789# USSD</span>
-            </div>
-
             <div
               style={{
-                background: '#d9f99d',
-                color: '#1a2e05',
-                borderRadius: '14px',
+                width: '100%',
+                maxWidth: '340px',
+                background: '#1e293b',
+                borderRadius: '22px',
                 padding: '16px',
-                minHeight: '165px',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                fontSize: '13.5px',
-                lineHeight: 1.45,
-                fontWeight: 600,
+                border: '1px solid #334155',
+                boxShadow: '0 24px 50px rgba(0,0,0,0.6)',
               }}
             >
-              {ussdStep === 'dial' && (
-                <>
-                  <div>
-                    <div>TaxiPay Jimma USSD (Simulated)</div>
-                    <div style={{ marginTop: '8px' }}>Dial taxi code &amp; fare:</div>
-                    <input
-                      value={ussdCode}
-                      onChange={(e) => setUssdCode(e.target.value)}
-                      style={{
-                        width: '100%',
-                        marginTop: '6px',
-                        padding: '6px 8px',
-                        borderRadius: '6px',
-                        border: '1px solid #4d7c0f',
-                        background: '#ecfccb',
-                        color: '#1a2e05',
-                        fontFamily: 'monospace',
-                        fontWeight: 700,
-                      }}
-                    />
-                  </div>
-                  <div style={{ fontSize: '11.5px', marginTop: '10px' }}>Format: *789*DriverID*Amount#</div>
-                </>
-              )}
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#94a3b8', marginBottom: '8px' }}>
+                <span>Ethio telecom · Offline GSM</span>
+                <span>*789# USSD</span>
+              </div>
 
-              {ussdStep === 'confirm' && (
-                <>
-                  <div>
-                    <div>Pay 15.00 ETB to Driver {activeDriver ? activeDriver.code : 'TX-3425'}</div>
-                    <div>Plate: {activeDriver ? activeDriver.plate : '3-A 83425'} (Example)</div>
-                    <div style={{ marginTop: '8px' }}>1. Confirm via Wallet A</div>
-                    <div>2. Cancel</div>
-                  </div>
-                  <div style={{ fontSize: '11.5px' }}>No internet required · ILP Bridge</div>
-                </>
-              )}
-
-              {ussdStep === 'done' && (
-                <>
-                  <div>
-                    <div>✓ SMS Receipt (Simulated)</div>
-                    <div style={{ marginTop: '6px' }}>
-                      Paid 15.00 ETB to {activeDriver ? activeDriver.code : 'TX-3425'}. Ref: USSD-789-410.
-                    </div>
-                  </div>
-                  <div style={{ fontSize: '11.5px' }}>Settled to Wallet B</div>
-                </>
-              )}
-            </div>
-
-            <div style={{ display: 'flex', gap: '8px', marginTop: '14px' }}>
-              <button
-                type="button"
-                onClick={() => setUssdOpen(false)}
+              <div
                 style={{
-                  flex: 1,
-                  background: '#334155',
-                  color: '#f8fafc',
-                  border: 'none',
-                  borderRadius: '10px',
-                  padding: '10px',
-                  fontWeight: 700,
-                  cursor: 'pointer',
+                  background: '#d9f99d',
+                  color: '#1a2e05',
+                  borderRadius: '14px',
+                  padding: '14px',
+                  minHeight: '185px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  fontSize: '13px',
+                  lineHeight: 1.42,
+                  fontWeight: 600,
                 }}
               >
-                Close
-              </button>
-              {ussdStep !== 'done' ? (
+                {ussdStep === 'dial' && (
+                  <div>
+                    <div style={{ fontWeight: 800 }}>TaxiPay Jimma USSD (Simulated)</div>
+                    <div style={{ marginTop: '6px' }}>
+                      {lang === 'om' ? '*789# bilbiliitii menu bani:' : lang === 'am' ? '*789# ደውለው ማውጫውን ይክፈቱ:' : 'Dial *789# to open menu:'}
+                    </div>
+                  </div>
+                )}
+
+                {ussdStep === 'menu' && (
+                  <div>
+                    <div style={{ fontWeight: 800, marginBottom: '4px' }}>TaxiPay Jimma (*789#)</div>
+                    <div>{lang === 'om' ? '1. Kaffaltii Taaksii / Baajaajii' : lang === 'am' ? '1. የታክሲ / ባጃጅ ክፍያ' : '1. Pay Taxi / Bajaj Fare'}</div>
+                    <div>{lang === 'om' ? '2. Baalaansii Wallet Ilaali' : lang === 'am' ? '2. ቀሪ ሂሳብ (Balance) እይ' : '2. Check Wallet Balance'}</div>
+                    <div>{lang === 'om' ? '3. Afaan Jijjiiri (EN/OM/AM)' : lang === 'am' ? '3. ቋንቋ ቀይር (EN/OM/AM)' : '3. Language (EN/OM/AM)'}</div>
+                  </div>
+                )}
+
+                {ussdStep === 'code' && (
+                  <div>
+                    <div style={{ fontWeight: 800, marginBottom: '4px' }}>
+                      {lang === 'om' ? 'Koodii Taaksii (TX) Galchi:' : lang === 'am' ? 'የታክሲ ኮድ (TX) ያስገቡ:' : 'Enter 4-digit Taxi (TX) Code:'}
+                    </div>
+                    <div style={{ fontSize: '11.5px' }}>Example: 3425, 1024, 2148</div>
+                    <div style={{ fontSize: '11px', marginTop: '4px' }}>0. Back</div>
+                  </div>
+                )}
+
+                {ussdStep === 'amount' && (
+                  <div>
+                    <div style={{ fontWeight: 800 }}>Driver: {driverCodeLabel} ({driverPlateLabel})</div>
+                    <div>1. 10 ETB (Short)</div>
+                    <div>2. 15 ETB (Markato - JIT)</div>
+                    <div>3. 20 ETB (Kochi - Ajip)</div>
+                    <div>4. Enter Custom ETB</div>
+                  </div>
+                )}
+
+                {ussdStep === 'custom_amount' && (
+                  <div>
+                    <div style={{ fontWeight: 800 }}>Driver: {driverCodeLabel}</div>
+                    <div style={{ marginTop: '4px' }}>Enter fare amount in ETB:</div>
+                    <div style={{ fontSize: '11px', marginTop: '4px' }}>0. Back</div>
+                  </div>
+                )}
+
+                {ussdStep === 'wallet' && (
+                  <div>
+                    <div style={{ fontWeight: 800, marginBottom: '4px' }}>
+                      Pay ETB {ussdAmount.toFixed(2)} to {driverCodeLabel}
+                    </div>
+                    <div>{lang === 'om' ? 'Wallet filadhu:' : lang === 'am' ? 'ዋሌት ይምረጡ:' : 'Select Wallet:'}</div>
+                    <div>1. Wallet A (ETB 200.00)</div>
+                    <div>2. Wallet B (ETB 200.00)</div>
+                  </div>
+                )}
+
+                {ussdStep === 'confirm' && (
+                  <div>
+                    <div style={{ fontWeight: 800 }}>Confirm Open Payments Grant:</div>
+                    <div>To: {driverCodeLabel} ({driverPlateLabel})</div>
+                    <div>Fare: ETB {ussdAmount.toFixed(2)} · From: {ussdWallet}</div>
+                    <div style={{ marginTop: '4px' }}>1. Confirm &amp; Pay | 2. Cancel</div>
+                  </div>
+                )}
+
+                {ussdStep === 'balance' && (
+                  <div>
+                    <div style={{ fontWeight: 800, marginBottom: '4px' }}>Open Payments Wallets:</div>
+                    <div>1. Wallet A: ETB 200.00</div>
+                    <div>2. Wallet B: ETB 200.00</div>
+                    <div style={{ fontSize: '11px', marginTop: '6px' }}>0. Back to Menu</div>
+                  </div>
+                )}
+
+                {ussdStep === 'lang' && (
+                  <div>
+                    <div style={{ fontWeight: 800, marginBottom: '4px' }}>Select Language / Afaan / ቋንቋ:</div>
+                    <div>1. English</div>
+                    <div>2. Afaan Oromoo</div>
+                    <div>3. አማርኛ</div>
+                  </div>
+                )}
+
+                {ussdStep === 'done' && (
+                  <div>
+                    <div style={{ fontWeight: 800 }}>✓ Paid ETB {ussdAmount.toFixed(2)} to {driverCodeLabel}</div>
+                    <div style={{ marginTop: '4px' }}>From: {ussdWallet} · Fee: ETB 0.00</div>
+                    <div style={{ fontSize: '11.5px', marginTop: '4px' }}>Direct ILP grant settled · Driver notified</div>
+                  </div>
+                )}
+
+                {ussdStep !== 'done' && (
+                  <input
+                    type="tel"
+                    inputMode="numeric"
+                    value={ussdCode}
+                    placeholder={ussdStep === 'dial' ? '*789#' : 'Reply...'}
+                    onChange={(e) => {
+                      setUssdError('');
+                      setUssdCode(e.target.value);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') handleUssdSend();
+                    }}
+                    style={{
+                      width: '100%',
+                      marginTop: '8px',
+                      padding: '6px 8px',
+                      borderRadius: '6px',
+                      border: '1px solid #4d7c0f',
+                      background: '#ecfccb',
+                      color: '#1a2e05',
+                      fontFamily: 'monospace',
+                      fontSize: '15px',
+                      fontWeight: 700,
+                    }}
+                  />
+                )}
+
+                {ussdError && (
+                  <div style={{ color: '#991b1b', fontSize: '11.5px', marginTop: '4px' }}>{ussdError}</div>
+                )}
+              </div>
+
+              {/* Quick numeric keypad for one-tap mobile demo */}
+              {ussdStep !== 'done' && (
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '6px', marginTop: '10px' }}>
+                  {['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'].map((k) => (
+                    <button
+                      key={k}
+                      type="button"
+                      onClick={() => {
+                        setUssdError('');
+                        setUssdCode((prev) => prev + k);
+                      }}
+                      style={{
+                        background: '#334155',
+                        color: '#f8fafc',
+                        border: 'none',
+                        borderRadius: '8px',
+                        padding: '7px 0',
+                        fontWeight: 700,
+                        fontSize: '13px',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {k}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div style={{ display: 'flex', gap: '8px', marginTop: '10px' }}>
                 <button
                   type="button"
                   onClick={() => {
-                    if (ussdStep === 'confirm') {
-                      speakConfirmation(15, activeDriver ? activeDriver.code : 'TX-3425');
-                    }
-                    setUssdStep(ussdStep === 'dial' ? 'confirm' : 'done');
+                    setUssdOpen(false);
+                    resetUssd();
                   }}
                   style={{
                     flex: 1,
-                    background: '#22c55e',
-                    color: '#052e16',
+                    background: '#334155',
+                    color: '#f8fafc',
                     border: 'none',
                     borderRadius: '10px',
                     padding: '10px',
-                    fontWeight: 800,
+                    fontWeight: 700,
                     cursor: 'pointer',
                   }}
                 >
-                  {ussdStep === 'dial' ? 'Send *789#' : '1 · Confirm'}
+                  Close
                 </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setUssdStep('dial')}
-                  style={{
-                    flex: 1,
-                    background: '#38bdf8',
-                    color: '#082f49',
-                    border: 'none',
-                    borderRadius: '10px',
-                    padding: '10px',
-                    fontWeight: 800,
-                    cursor: 'pointer',
-                  }}
-                >
-                  Dial Again
-                </button>
-              )}
+                {ussdStep !== 'done' ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setUssdCode((prev) => prev.slice(0, -1))}
+                      style={{
+                        background: '#475569',
+                        color: '#f8fafc',
+                        border: 'none',
+                        borderRadius: '10px',
+                        padding: '10px 12px',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      ⌫
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleUssdSend}
+                      style={{
+                        flex: 1,
+                        background: '#22c55e',
+                        color: '#052e16',
+                        border: 'none',
+                        borderRadius: '10px',
+                        padding: '10px',
+                        fontWeight: 800,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Send
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={resetUssd}
+                    style={{
+                      flex: 1,
+                      background: '#22c55e',
+                      color: '#052e16',
+                      border: 'none',
+                      borderRadius: '10px',
+                      padding: '10px',
+                      fontWeight: 800,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    New *789#
+                  </button>
+                )}
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
     </>
   );
 }
