@@ -354,7 +354,7 @@ export function HackathonStageKit() {
 
   // Offline USSD State
   const [ussdOpen, setUssdOpen] = useState(false);
-  const [ussdStep, setUssdStep] = useState<'dial' | 'menu' | 'code' | 'amount' | 'custom_amount' | 'wallet' | 'confirm' | 'balance' | 'lang' | 'done'>('dial');
+  const [ussdStep, setUssdStep] = useState<'home' | 'dial' | 'menu' | 'code' | 'amount' | 'custom_amount' | 'wallet' | 'confirm' | 'balance' | 'lang' | 'done'>('home');
   const [ussdCode, setUssdCode] = useState('');
   const [ussdTxCode, setUssdTxCode] = useState('3425');
   const [ussdAmount, setUssdAmount] = useState(15);
@@ -557,7 +557,7 @@ export function HackathonStageKit() {
 
       if (text.includes('*789#')) {
         e.preventDefault();
-        setUssdStep('dial');
+        setUssdStep('home');
         setUssdOpen(true);
         return;
       }
@@ -1262,7 +1262,7 @@ export function HackathonStageKit() {
         const driverPlateLabel = matchedDriver ? matchedDriver.plate : '3-A 83425';
 
         const resetUssd = () => {
-          setUssdStep('dial');
+          setUssdStep('home');
           setUssdCode('');
           setUssdError('');
         };
@@ -1372,8 +1372,7 @@ export function HackathonStageKit() {
             style={{
               position: 'fixed',
               inset: 0,
-              background: 'rgba(2, 8, 23, 0.78)',
-              backdropFilter: 'blur(6px)',
+              background: 'linear-gradient(180deg, #1e1b4b 0%, #312e81 35%, #f97316 78%, #f43f5e 100%)',
               zIndex: 9999,
               display: 'flex',
               alignItems: 'center',
@@ -1392,10 +1391,106 @@ export function HackathonStageKit() {
                 boxShadow: '0 24px 50px rgba(0,0,0,0.6)',
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#94a3b8', marginBottom: '8px' }}>
-                <span>Ethio telecom · Offline GSM</span>
-                <span>*789# USSD</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#cbd5e1', marginBottom: '10px', fontWeight: 600 }}>
+                <span>Ethio telecom 2G</span>
+                <span>4:07 PM</span>
+                <span>🔋 94%</span>
               </div>
+
+              {ussdStep === 'home' ? (
+                <div
+                  style={{
+                    borderRadius: '18px',
+                    padding: '22px 14px 16px',
+                    minHeight: '340px',
+                    background: 'linear-gradient(165deg, #c7d2fe 0%, #fed7aa 55%, #fda4af 100%)',
+                    color: '#0f172a',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                  }}
+                >
+                  <div style={{ textAlign: 'center', marginTop: '10px' }}>
+                    <div style={{ fontSize: '36px', fontWeight: 800, letterSpacing: '-0.03em' }}>4:07</div>
+                    <div style={{ fontSize: '12px', fontWeight: 600, opacity: 0.75 }}>Jimma · Offline GSM Mode</div>
+                    <div
+                      style={{
+                        marginTop: '16px',
+                        background: 'rgba(255,255,255,0.72)',
+                        borderRadius: '14px',
+                        padding: '10px 12px',
+                        fontSize: '12px',
+                        fontWeight: 600,
+                      }}
+                    >
+                      {lang === 'om'
+                        ? 'Bilbila idilee irra jirta. TaxiPay Jimma banuuf mallattoo 📞 Phone tuqiitii *789# bilbili.'
+                        : lang === 'am'
+                        ? 'መደበኛ ስልክ ላይ ነዎት። ታክሲፔይን ለመክፈት 📞 Phone ነክተው *789# ይደውሉ።'
+                        : 'You are on a standard phone. Tap 📞 Phone below and dial *789# to open TaxiPay.'}
+                    </div>
+                  </div>
+
+                  <div>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px', textAlign: 'center', marginBottom: '14px' }}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setUssdError('');
+                          setUssdCode('');
+                          setUssdStep('dial');
+                        }}
+                        style={{ background: 'none', border: 'none', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}
+                      >
+                        <span style={{ width: '54px', height: '54px', borderRadius: '16px', background: '#22c55e', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '26px', boxShadow: '0 8px 18px rgba(34,197,94,0.4)' }}>
+                          📞
+                        </span>
+                        <span style={{ fontSize: '11.5px', fontWeight: 700, color: '#0f172a' }}>Phone</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setUssdError(lang === 'om' ? 'Ergaan SMS haaraan hin jiru. 📞 Phone tuqiitii *789# bilbili.' : 'No new SMS. Tap 📞 Phone and dial *789#.')}
+                        style={{ background: 'none', border: 'none', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}
+                      >
+                        <span style={{ width: '54px', height: '54px', borderRadius: '16px', background: '#3b82f6', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px' }}>
+                          💬
+                        </span>
+                        <span style={{ fontSize: '11.5px', fontWeight: 700, color: '#0f172a' }}>Messages</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setUssdError(lang === 'om' ? 'TaxiPay argachuuf 📞 Phone tuqiitii *789# bilbili.' : 'Tap 📞 Phone and dial *789# for TaxiPay.')}
+                        style={{ background: 'none', border: 'none', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}
+                      >
+                        <span style={{ width: '54px', height: '54px', borderRadius: '16px', background: '#f59e0b', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px' }}>
+                          👥
+                        </span>
+                        <span style={{ fontSize: '11.5px', fontWeight: 700, color: '#0f172a' }}>Contacts</span>
+                      </button>
+                    </div>
+
+                    {ussdError && (
+                      <div style={{ background: 'rgba(15,23,42,0.85)', color: '#f8fafc', borderRadius: '10px', padding: '7px 10px', fontSize: '11.5px', textAlign: 'center', marginBottom: '10px' }}>
+                        {ussdError}
+                      </div>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setUssdOpen(false);
+                        resetUssd();
+                      }}
+                      style={{ width: '100%', background: '#0f172a', color: '#f8fafc', border: 'none', borderRadius: '10px', padding: '9px', fontSize: '12px', fontWeight: 700, cursor: 'pointer' }}
+                    >
+                      {lang === 'om' ? 'Gara App TaxiPay Deebi’i' : lang === 'am' ? 'ወደ ታክሲፔይ መተግበሪያ ተመለስ' : 'Exit Phone Simulator'}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+              <>
 
               <div
                 style={{
@@ -1639,10 +1734,12 @@ export function HackathonStageKit() {
                       cursor: 'pointer',
                     }}
                   >
-                    New *789#
+                    Home
                   </button>
                 )}
               </div>
+              </>
+              )}
             </div>
           </div>
         );
