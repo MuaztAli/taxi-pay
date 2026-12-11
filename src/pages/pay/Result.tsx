@@ -1,5 +1,5 @@
 import { useEffect, useRef, useMemo, useState } from 'react'
-import { fmt, locale, useLang, useT } from '../../i18n'
+import { fmt, useLang, useT } from '../../i18n'
 import { displayWalletAddress, shortName } from '../../lib/domain'
 import { formatEtb } from '../../lib/money'
 import { allDrivers, useAppState } from '../../lib/store'
@@ -20,13 +20,6 @@ export function ResultPage({ txId }: { txId: string }) {
   const [copied, setCopied] = useState(false)
   if (!tx) return <NotFound />
 
-  const time = (() => {
-    try {
-      return new Intl.DateTimeFormat(locale(lang), { dateStyle: 'medium', timeStyle: 'short' }).format(tx.createdAt || Date.now());
-    } catch {
-      return new Date(tx.createdAt || Date.now()).toLocaleString();
-    }
-  })()
   const sameDraft = draft?.txId === tx.id ? draft : null
 
   const share = async () => {
@@ -120,7 +113,7 @@ export function ResultPage({ txId }: { txId: string }) {
               <div><dt>{t.common.plate}</dt><dd><Plate plate={tx.plate} size="s" /></dd></div>
               <div><dt>{t.result.to}</dt><dd>{shortName(tx.driverName)}</dd></div>
               <div><dt>{t.result.from}</dt><dd>{tx.senderWallet}</dd></div>
-              <div><dt>{t.result.date}</dt><dd>{time}</dd></div>
+              
               
             </dl>
             <Breakdown receiveMinor={tx.receiveMinor} feeMinor={tx.feeMinor} debitMinor={tx.debitMinor} />

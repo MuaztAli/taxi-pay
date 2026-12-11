@@ -137,7 +137,7 @@ export function ScanPage() {
             .map((id) => all.find((d) => d.id === id))
             .filter((d): d is NonNullable<typeof d> => Boolean(d));
           const displayedDrivers = q
-            ? all.filter(
+            ? recentDrivers.filter(
                 (d) =>
                   d.code.toLowerCase().includes(q) ||
                   d.name.toLowerCase().includes(q) ||
@@ -167,7 +167,7 @@ export function ScanPage() {
               ) : (
                 <p className="scan__hint" style={{ marginTop: "6px" }}>
                   {q
-                    ? "No matching taxi found — check the TX code or plate."
+                    ? "No matching recent taxi — tap Find taxi → to look up a new code."
                     : "No recent taxis yet — scan a QR code or enter a TX code above."}
                 </p>
               )}
