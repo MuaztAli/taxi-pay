@@ -355,7 +355,7 @@ export function HackathonStageKit() {
   // Offline USSD State
   const [ussdOpen, setUssdOpen] = useState(false);
   const [ussdStep, setUssdStep] = useState<'dial' | 'menu' | 'code' | 'amount' | 'custom_amount' | 'wallet' | 'confirm' | 'balance' | 'lang' | 'done'>('dial');
-  const [ussdCode, setUssdCode] = useState('*789#');
+  const [ussdCode, setUssdCode] = useState('');
   const [ussdTxCode, setUssdTxCode] = useState('3425');
   const [ussdAmount, setUssdAmount] = useState(15);
   const [ussdWallet, setUssdWallet] = useState<'Wallet A' | 'Wallet B'>('Wallet A');
@@ -1263,7 +1263,7 @@ export function HackathonStageKit() {
 
         const resetUssd = () => {
           setUssdStep('dial');
-          setUssdCode('*789#');
+          setUssdCode('');
           setUssdError('');
         };
 
@@ -1413,10 +1413,15 @@ export function HackathonStageKit() {
                 }}
               >
                 {ussdStep === 'dial' && (
-                  <div>
-                    <div style={{ fontWeight: 800 }}>TaxiPay Jimma USSD (Simulated)</div>
-                    <div style={{ marginTop: '6px' }}>
-                      {lang === 'om' ? '*789# bilbiliitii menu bani:' : lang === 'am' ? '*789# ደውለው ማውጫውን ይክፈቱ:' : 'Dial *789# to open menu:'}
+                  <div style={{ textAlign: 'center', paddingTop: '6px' }}>
+                    <div style={{ fontSize: '11px', opacity: 0.75, letterSpacing: '0.06em' }}>
+                      {lang === 'om' ? 'BILBILA IDILEE · PHONE DIALER' : lang === 'am' ? 'መደበኛ ስልክ · PHONE DIALER' : 'STANDARD PHONE DIALER'}
+                    </div>
+                    <div style={{ marginTop: '10px', fontSize: '13px', fontWeight: 700 }}>
+                      {lang === 'om' ? 'Kaffaltii TaxiPay Jimmaaf *789# bilbili' : lang === 'am' ? 'ለታክሲፔይ ጅማ *789# ይደውሉ' : 'Dial *789# to launch TaxiPay Jimma'}
+                    </div>
+                    <div style={{ marginTop: '8px', fontSize: '11px', opacity: 0.8 }}>
+                      {lang === 'om' ? 'Lakkoofsa gadii tuqiitii Call (Send) jedhi' : lang === 'am' ? 'ከታች ያሉትን ቁጥሮች ተጭነው ይደውሉ' : 'Tap keys below then press Call'}
                     </div>
                   </div>
                 )}
@@ -1509,7 +1514,7 @@ export function HackathonStageKit() {
                     type="tel"
                     inputMode="numeric"
                     value={ussdCode}
-                    placeholder={ussdStep === 'dial' ? '*789#' : 'Reply...'}
+                    placeholder={ussdStep === 'dial' ? 'e.g. *789#' : 'Reply...'}
                     onChange={(e) => {
                       setUssdError('');
                       setUssdCode(e.target.value);
@@ -1616,7 +1621,7 @@ export function HackathonStageKit() {
                         cursor: 'pointer',
                       }}
                     >
-                      Send
+                      {ussdStep === 'dial' ? '📞 Call' : 'Send'}
                     </button>
                   </>
                 ) : (
