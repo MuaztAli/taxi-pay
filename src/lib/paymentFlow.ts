@@ -145,7 +145,16 @@ export function getWalletBalances(txs?: Array<{ status: string; example?: boolea
     // ignore
   }
   if (Array.isArray(txs)) {
-    const resetAt = Number((typeof localStorage !== 'undefined' && localStorage.getItem('taxipay.walletResetAt')) || 0)
+    let resetAt = 0
+    if (typeof localStorage !== 'undefined') {
+      const savedReset = localStorage.getItem('taxipay.walletResetAt')
+      if (savedReset) {
+        resetAt = Number(savedReset)
+      } else {
+        resetAt = Date.now() - 1000
+        localStorage.setItem('taxipay.walletResetAt', String(resetAt))
+      }
+    }
     for (const tx of txs) {
       const createdAt = Number((tx as { createdAt?: number }).createdAt ?? 0)
       if (!tx.example && tx.status === 'completed' && createdAt >= resetAt) {
