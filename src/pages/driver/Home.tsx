@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { fmt, locale, useLang, useT } from '../../i18n'
 import { EXAMPLE_DRIVERS, shortName, type PaymentStatus, type Transaction } from '../../lib/domain'
-import { earningsToday, exampleHistory } from '../../lib/examples'
+import { exampleHistory } from '../../lib/examples'
 import { formatEtb, formatValue } from '../../lib/money'
 import { currentDriver, signInAsExample, selectDriver, signOut, transactionsFor, useAppState , syncFromBackend } from '../../lib/store'
 import { AppBar, AppScreen, toast } from '../../components/chrome'
@@ -54,7 +54,22 @@ function Dashboard() {
   const state = useAppState()
   const driver = currentDriver(state)!
   const txs = useMemo(() => transactionsFor(state, driver.id), [state, driver.id])
-  const today = earningsToday(txs)
+  const today = useMemo(() => {
+    const doneToday = txs
+      .filter((x) => x.status === 'completed' && sameDay(x.createdAt))
+      .sort((a, b) => a.createdAt - b.createdAt)
+    const TRIP_WINDOW_MS = 20 * 60 * 1000
+    let trips = 0
+    let lastTs = -Infinity
+    for (const item of doneToday) {
+      if (item.createdAt - lastTs > TRIP_WINDOW_MS) {
+        trips += 1
+      }
+      lastTs = item.createdAt
+    }
+    const minor = doneToday.reduce((sum, x) => sum + x.receiveMinor, 0)
+    return { minor, trips, payments: doneToday.length }
+  }, [txs])
   useEffect(() => {
     const id = setInterval(() => { void syncFromBackend() }, 2500)
     return () => clearInterval(id)
@@ -217,7 +232,7 @@ function Dashboard() {
             </div>
             <h1 id="earn-h" className="earn__label">{t.driver.today}</h1>
             <p className="earn__value num"><span className="earn__cur">ETB</span>{formatValue(today.minor)}</p>
-            <p className="earn__trips">{today.trips === 1 ? t.driver.trip : fmt(t.driver.trips, { n: today.trips })}</p>
+            <p className="earn__trips">{today.trips === 1 ? t.driver.trip : fmt(t.driver.trips, { n: today.trips })} · {today.payments} {today.payments === 1 ? 'payment' : 'payments'}</p>
             <div className="earn__actions">
               <Button variant="light" icon="qr" to="/driver/qr">{t.driver.showQr}</Button>
               <Button variant="ghost" icon="print" to="/driver/sticker">{t.driver.sticker}</Button>
