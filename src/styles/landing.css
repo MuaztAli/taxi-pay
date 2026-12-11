@@ -572,3 +572,65 @@ html[data-theme="dark"] .avatar--ink {
   background: #38bdf8 !important;
   color: #071a3d !important;
 }
+
+/* Ensure active fare chips (10, 15, 20, 25) and .chip.is-on keep dark text on white pill in dark mode */
+html[data-theme="dark"] .chip.is-on,
+html[data-theme="dark"] .duo__chips .chip.is-on,
+html[data-theme="dark"] .duo__chips button[aria-pressed="true"] {
+  background: #ffffff !important;
+  color: #071a3d !important;
+  border-color: #ffffff !important;
+}
+
+/* Make Sun/Moon ThemeToggle & EN button clearly visible on desktop in both Light and Dark modes */
+.nav__end > div {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+html:not([data-theme="dark"]) .nav--solid .nav__end .lang-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: rgba(10, 26, 51, 0.06) !important;
+  color: #071a3d !important;
+  border: 1px solid rgba(10, 26, 51, 0.22) !important;
+}
+html[data-theme="dark"] .nav__end .lang-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+}
+
+/* Ensure Sun/Moon ThemeToggle is always visible on desktop (both over hero and when scrolled) */
+@media (min-width: 768px) {
+  header.nav .nav__end > div {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+  header.nav .nav__end .lang-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    min-width: 36px !important;
+    height: 36px !important;
+  }
+  header.nav:not(.nav--solid) .nav__end .lang-btn {
+    background: rgba(10, 26, 51, 0.45) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  }
+}
+
+/* Keep full top navbar (logo, How it works, Drivers, Protocol, Safety, *789# USSD, Sun/Moon toggle, EN, Pay a fare) pinned on scroll */
+header.nav.nav--hidden {
+  transform: translate3d(0, 0, 0) !important;
+}
